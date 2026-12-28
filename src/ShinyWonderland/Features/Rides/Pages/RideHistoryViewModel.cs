@@ -10,7 +10,7 @@ public partial class RideHistoryViewModel(
 ) : BaseViewModel(services)
 {
     [ObservableProperty] List<RideHistoryItemViewModel> history;
-    public Guid? RideId { get; set; }
+    public string? RideId { get; set; }
     
     public override async void OnAppearing()
     {

@@ -2,13 +2,13 @@ using Shiny.Notifications;
 
 namespace ShinyWonderland.Tests.Delegates;
 
-public class MyGeofenceDelegateTests
+public class ParkingReminderGeofenceDelegateTests
 {
     readonly AppSettings appSettings;
     readonly INotificationManagerImposter notifications;
     readonly ParkingReminderGeofenceDelegate geofenceDelegate;
 
-    public MyGeofenceDelegateTests()
+    public ParkingReminderGeofenceDelegateTests()
     {
         appSettings = new AppSettings();
 

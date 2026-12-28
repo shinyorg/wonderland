@@ -15,8 +15,16 @@ public partial class MealTimeViewModel(ViewModelServices services) : BaseViewMod
 
     public override async void OnAppearing()
     {
-        this.History = (await Mediator.Request(new GetMealTimeHistory())).Result;
-        await RefreshAvailability();
+        base.OnAppearing();
+        try
+        {
+            this.History = (await Mediator.Request(new GetMealTimeHistory())).Result;
+            await RefreshAvailability();
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Failed to load meal times");
+        }
 
         // Observable
         //     .Interval(TimeSpan.FromSeconds(1))

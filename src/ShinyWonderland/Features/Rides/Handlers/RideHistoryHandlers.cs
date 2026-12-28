@@ -23,6 +23,7 @@ public class RideHistoryHandlers(
     {
         var result = await data.GetRideTimeHistory();
         return result
+            .Where(x => request.RideId == null || x.RideId.Equals(request.RideId, StringComparison.OrdinalIgnoreCase))
             .Select(x =>
             {
                 x.Timestamp = x.Timestamp.LocalDateTime;
@@ -37,5 +38,5 @@ public class RideHistoryHandlers(
 }
 
 public record AddRideCommand(string RideId, string RideName) : ICommand;
-public record GetRideHistory(Guid? Ride) : IRequest<List<RideHistoryRecord>>;
+public record GetRideHistory(string? RideId) : IRequest<List<RideHistoryRecord>>;
 public record GetParkLastRiddenTimes : IRequest<List<LastRideTime>>;

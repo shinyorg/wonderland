@@ -197,4 +197,20 @@ public class DataServiceTests
         var remaining = await this.dataService.GetMealPasses();
         await Assert.That(remaining.Count).IsEqualTo(0);
     }
+
+    [Test]
+    public async Task GetRideHistory_WithRideId_ShouldOnlyReturnThatRide()
+    {
+        var now = DateTimeOffset.UtcNow;
+        var rideA = $"filter-{Guid.NewGuid()}";
+        await dataService.AddRideHistory(new RideHistoryRecord { RideId = rideA, RideName = "A", Timestamp = now.AddHours(-2) });
+        await dataService.AddRideHistory(new RideHistoryRecord { RideId = rideA, RideName = "A", Timestamp = now.AddHours(-1) });
+        await dataService.AddRideHistory(new RideHistoryRecord { RideId = $"other-{Guid.NewGuid()}", RideName = "B", Timestamp = now });
+
+        var handler = new RideHistoryHandlers(dataService, TimeProvider.System);
+        var result = await handler.Handle(new GetRideHistory(rideA.ToUpperInvariant()), new TestMediatorContext(), CancellationToken.None);
+
+        await Assert.That(result.Count).IsEqualTo(2);
+        await Assert.That(result.All(x => x.RideId == rideA)).IsTrue();
+    }
 }

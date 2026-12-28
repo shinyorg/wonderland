@@ -42,13 +42,13 @@
 	<key>XSAppIconAssets</key>
 	<string>Assets.xcassets/appicon.appiconset</string>
 	<key>NSCameraUsageDescription</key>
-	<string>Say something useful here that your users will understand</string>
+	<string>Take a photo of where you parked so you can find your car later.</string>
 	<key>NSLocationAlwaysUsageDescription</key>
-	<string>Say something useful here that your users will understand</string>
+	<string>Your location is used in the background to send ride wait time alerts and park reminders while you are at the park.</string>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
-	<string>Say something useful here that your users will understand</string>
+	<string>Your location is used in the background to send ride wait time alerts and park reminders while you are at the park.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Say something useful here that your users will understand</string>
+	<string>Your location is used to save your parking spot and show how far away each ride is.</string>
 	<key>NSLocationTemporaryUsageDescriptionDictionary</key>
 	<dict>
 		<key>shinygps</key>

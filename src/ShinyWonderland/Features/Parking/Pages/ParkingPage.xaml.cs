@@ -1,4 +1,3 @@
-using System.Reactive.Linq;
 using Microsoft.Maui.Controls.Maps;
 using Microsoft.Maui.Maps;
 
@@ -7,7 +6,7 @@ namespace ShinyWonderland.Features.Parking.Pages;
 
 public partial class ParkingPage : ContentPage
 {
-    IDisposable? sub;
+    ParkingViewModel? observed;
     
     public ParkingPage()
     {
@@ -38,18 +37,26 @@ public partial class ParkingPage : ContentPage
             return;
 
         this.SetPin(vm.ParkLocation);
-        this.sub = vm
-            .WhenAnyProperty()
-            .Where(x => x.PropertyName == nameof(ParkingViewModel.ParkLocation))
-            .Subscribe(_ => this.Dispatcher.Dispatch(() => this.SetPin(vm.ParkLocation)));
+        // plain event instead of WhenAnyProperty - that uses reflection, which isn't trim/AOT safe on iOS
+        this.observed = vm;
+        vm.PropertyChanged += this.OnViewModelPropertyChanged;
     }
 
 
     protected override void OnDisappearing()
     {
         base.OnDisappearing();
-        this.sub?.Dispose();
-        this.sub = null;
+        if (this.observed != null)
+            this.observed.PropertyChanged -= this.OnViewModelPropertyChanged;
+
+        this.observed = null;
+    }
+
+
+    void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(ParkingViewModel.ParkLocation) && this.observed is { } vm)
+            this.Dispatcher.Dispatch(() => this.SetPin(vm.ParkLocation));
     }
 
 

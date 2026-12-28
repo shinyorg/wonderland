@@ -18,8 +18,6 @@ public partial class ParkingViewModel(
     [NotifyPropertyChangedFor(nameof(CommandText))]
     Position? parkLocation;
 
-    [ObservableProperty] bool isBusy;
-
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasParkedImage))]
     string? imageUri;
@@ -81,6 +79,9 @@ public partial class ParkingViewModel(
                 await using var sourceStream = await result.OpenReadAsync();
                 await using var destStream = File.Create(PhotoPath);
                 await sourceStream.CopyToAsync(destStream);
+
+                // same path as the previous photo - clear first so the image reloads
+                this.ImageUri = null;
                 this.ImageUri = PhotoPath;
             }
         }
@@ -134,14 +135,13 @@ public partial class ParkingViewModel(
         }
     }
 
-    public void OnAppearing()
+    public override void OnAppearing()
     {
+        base.OnAppearing();
         ParkLocation = services.AppSettings.ParkingLocation;
         if (File.Exists(PhotoPath))
             this.ImageUri = PhotoPath;
     }
-
-    public void OnDisappearing() {}
 
 
     // parking set/cleared outside this page (ie. Siri/Gemini while the app is open, leaving the park)

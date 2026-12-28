@@ -126,6 +126,18 @@ public class ParkingViewModelTests
     }
 
     [Test]
+    public async Task OnAppearing_ThroughLifecycleInterface_ShouldLoadParkingLocation()
+    {
+        // the shell calls through IPageLifecycleAware - a non-override OnAppearing was silently skipped
+        var expectedPosition = new Position(33.8121, -117.9190);
+        appSettings.ParkingLocation = expectedPosition;
+
+        ((IPageLifecycleAware)viewModel).OnAppearing();
+
+        await Assert.That(viewModel.ParkLocation).IsEqualTo(expectedPosition);
+    }
+
+    [Test]
     public async Task OnAppearing_WhenNoParkingLocation_ShouldHaveNullParkLocation()
     {
         appSettings.ParkingLocation = null;

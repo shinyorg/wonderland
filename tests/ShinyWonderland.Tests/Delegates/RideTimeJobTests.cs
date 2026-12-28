@@ -131,6 +131,23 @@ public class RideTimeJobTests
     }
 
     [Test]
+    public async Task IterateDiff_WhenWaitTimeDropIsSmall_ShouldNotSendNotification()
+    {
+        var previous = new List<RideTime>
+        {
+            new("1", "Thunder Mountain", 30, null, null, true, null)
+        };
+        var current = new List<RideTime>
+        {
+            new("1", "Thunder Mountain", 30 - RideTimeJob.MinimumWaitDropMinutes + 1, null, null, true, null)
+        };
+
+        await job.IterateDiff(previous, current);
+
+        notifications.Send(Arg<Notification>.Any()).Called(Count.Never());
+    }
+
+    [Test]
     public async Task IterateDiff_WhenWaitTimeIncreased_ShouldNotSendNotification()
     {
         var previous = new List<RideTime>

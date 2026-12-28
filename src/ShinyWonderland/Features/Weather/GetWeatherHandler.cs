@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Net.Http.Json;
 using System.Text.Json;
 using Shiny.AppFunctions;
 
@@ -146,12 +145,15 @@ public partial class GetWeatherHandler(
             ForecastBaseUrl, lat, lon);
 
         logger.LogInformation("Fetching forecast for {Lat},{Lon}", lat, lon);
-        return await http.GetFromJsonAsync<JsonElement>(url, ct);
+        // JsonDocument is AOT-safe; GetFromJsonAsync<JsonElement> needs reflection-based serialization, which NativeAOT disables
+        await using var stream = await http.GetStreamAsync(url, ct);
+        using var doc = await JsonDocument.ParseAsync(stream, cancellationToken: ct);
+        return doc.RootElement.Clone();
     }
 
     static int FindDayIndex(JsonElement dates, DateTimeOffset targetDate)
     {
-        var target = targetDate.ToString("yyyy-MM-dd");
+        var target = targetDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
         for (var i = 0; i < dates.GetArrayLength(); i++)
         {
             if (dates[i].GetString() == target)
@@ -163,13 +165,13 @@ public partial class GetWeatherHandler(
     static double GetDailyDouble(JsonElement daily, string property, int index)
     {
         var arr = daily.GetProperty(property);
-        return index < arr.GetArrayLength() ? arr[index].GetDouble() : 0;
+        return index < arr.GetArrayLength() && arr[index].ValueKind == JsonValueKind.Number ? arr[index].GetDouble() : 0;
     }
 
     static int GetDailyInt(JsonElement daily, string property, int index)
     {
         var arr = daily.GetProperty(property);
-        return index < arr.GetArrayLength() ? arr[index].GetInt32() : 0;
+        return index < arr.GetArrayLength() && arr[index].ValueKind == JsonValueKind.Number ? (int)arr[index].GetDouble() : 0;
     }
 
     static string WmoCodeToCondition(int code) => code switch

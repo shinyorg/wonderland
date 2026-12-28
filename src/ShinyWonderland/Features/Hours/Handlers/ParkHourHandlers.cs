@@ -1,3 +1,4 @@
+using System.Globalization;
 using ShinyWonderland.ThemeParksApi;
 
 namespace ShinyWonderland.Features.Hours.Handlers;
@@ -34,17 +35,17 @@ public class ParkHourHandlers(
             },
             cancellationToken
         );
-        return upcoming
-            .Schedule
+        return (upcoming.Schedule ?? [])
             .Select(x =>
             {
-                var date = DateOnly.Parse(x.Date);
+                var date = DateOnly.ParseExact(x.Date, "yyyy-MM-dd", CultureInfo.InvariantCulture);
                 TimeRange? timeRange = null;
 
                 if (x.Type == ScheduleEntryType.OPERATING && x.OpeningTime is { } openingTime && x.ClosingTime is { } closingTime)
                 {
-                    var opening = TimeOnly.FromDateTime(openingTime.LocalDateTime);
-                    var closing = TimeOnly.FromDateTime(closingTime.LocalDateTime);
+                    // DateTime (not LocalDateTime) keeps the park's own offset - hours must not shift to the device's time zone
+                    var opening = TimeOnly.FromDateTime(openingTime.DateTime);
+                    var closing = TimeOnly.FromDateTime(closingTime.DateTime);
                     timeRange = new(opening, closing);
                 }
                 return new ParkHours(date, timeRange);

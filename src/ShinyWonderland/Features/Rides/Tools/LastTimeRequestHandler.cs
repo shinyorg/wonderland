@@ -23,13 +23,9 @@ public partial class LastTimeRequestHandler(TimeProvider timeProvider) : IAppFun
 
     async Task<string> GetLastRideTime(GetLastRideTimeRequest request, IMediatorContext context, CancellationToken cancellationToken)
     {
-        var history = await context.Request(new GetRideHistory(null), cancellationToken);
-
-        if (history.Count == 0)
-            return "No ride history has been recorded yet.";
-
-        var match = history.FirstOrDefault(r =>
-            r.RideId.Equals(request.Ride.Id, StringComparison.OrdinalIgnoreCase));
+        // history is newest first
+        var history = await context.Request(new GetRideHistory(request.Ride.Id), cancellationToken);
+        var match = history.FirstOrDefault();
 
         if (match == null)
             return $"You haven't been on {request.Ride.Name} yet.";

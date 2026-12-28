@@ -199,13 +199,12 @@ public class RideTimeViewModelTests
     }
 
     [Test]
-    public async Task HasLastRide_ShouldBeTrue_EvenWhenNeverRidden()
+    public async Task HasLastRide_ShouldBeFalse_WhenNeverRidden()
     {
-        // NOTE: HasLastRide checks LastRidden != null, but TimeAgo(null) returns "Never" (non-null)
         var ride = new RideTime("1", "Test Ride", 30, 10, null, true, null);
         var vm = new RideTimeViewModel(ride, humanizer, services);
 
-        await Assert.That(vm.HasLastRide).IsTrue();
+        await Assert.That(vm.HasLastRide).IsFalse();
         await Assert.That(vm.LastRidden).IsEqualTo("Never");
     }
 

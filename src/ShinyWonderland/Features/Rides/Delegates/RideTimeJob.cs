@@ -70,17 +70,20 @@ public partial class RideTimeJob(
     }
 
     
+    // small dips (a few minutes) are noise - only notify when the wait drops by at least this much
+    internal const int MinimumWaitDropMinutes = 10;
+
     internal async Task IterateDiff(List<RideTime> previous, List<RideTime> current)
     {
         foreach (var ride in previous)
         {
             var currentRide = current.FirstOrDefault(x => x.Id == ride.Id);
             
-            if (currentRide is { IsOpen: true } && currentRide.WaitTimeMinutes < ride.WaitTimeMinutes)
+            var waitDiff = ride.WaitTimeMinutes - currentRide?.WaitTimeMinutes;
+            if (currentRide is { IsOpen: true } && waitDiff >= MinimumWaitDropMinutes)
             {
                 var currentWait = currentRide.WaitTimeMinutes;
-                var waitDiff = ride.WaitTimeMinutes! - currentRide.WaitTimeMinutes!;
-                
+
                 await services.Notifications.Send(new Notification
                 {
                     // TODO: would be nice if I could set the ID to the ride entity ID to prevent overlaps in notifications
@@ -152,6 +155,7 @@ public partial class RideTimeJob(
                     ctx => ctx.ForceCacheRefresh()
                 );
                 list = current.Result;
+                fireEvent = true;
             }
         }
 

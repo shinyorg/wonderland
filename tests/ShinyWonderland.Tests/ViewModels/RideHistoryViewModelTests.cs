@@ -76,7 +76,7 @@ public class RideHistoryViewModelTests
     [Test]
     public async Task OnAppearing_WithRideIdFilter_ShouldPassRideIdToRequest()
     {
-        var rideId = Guid.NewGuid();
+        var rideId = "ride-123";
         viewModel.RideId = rideId;
 
         var records = new List<RideHistoryRecord>();
@@ -87,7 +87,7 @@ public class RideHistoryViewModelTests
 
         var capturedRequest = mediator.Requests.OfType<GetRideHistory>().LastOrDefault();
         await Assert.That(capturedRequest).IsNotNull();
-        await Assert.That(capturedRequest!.Ride).IsEqualTo(rideId);
+        await Assert.That(capturedRequest!.RideId).IsEqualTo(rideId);
     }
 
     [Test]

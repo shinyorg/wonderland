@@ -50,7 +50,7 @@ public partial class RideTimesViewModel(
         if (Services.AppSettings.Ordering == RideOrder.Distance)
         {
             this.Rides = rides
-                .OrderBy(x => x.DistanceMeters ?? 999)
+                .OrderBy(x => x.DistanceMeters ?? double.MaxValue)
                 .ThenBy(x => x.Name)
                 .ToList();
         }
@@ -140,7 +140,7 @@ public partial class RideTimesViewModel(
             
             case RideOrder.Distance:
                 query = query
-                    .OrderBy(x => x.DistanceMeters ?? 999)
+                    .OrderBy(x => x.DistanceMeters ?? double.MaxValue)
                     .ThenBy(x => x.Name);
                 break;
         }
@@ -179,7 +179,7 @@ public partial class RideTimeViewModel(
     public bool IsClosed => !rideTime.IsOpen;
     public bool HasWaitTime => rideTime.WaitTimeMinutes.HasValue;
     public bool HasPaidWaitTime => rideTime.PaidWaitTimeMinutes.HasValue;
-    public bool HasLastRide => LastRidden != null;
+    public bool HasLastRide => (this.lastRidden ?? rideTime.LastRidden) != null;
     
     DateTimeOffset? lastRidden;
     public string? LastRidden => humanizer.TimeAgo(lastRidden ?? rideTime.LastRidden);

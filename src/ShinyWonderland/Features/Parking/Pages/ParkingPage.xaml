@@ -80,6 +80,20 @@
                         FontSize="16"
                         HeightRequest="52"
                         HorizontalOptions="Fill" />
+
+                <Button IsVisible="{Binding IsParked}"
+                        Text="{Binding Localize.TakePhoto}"
+                        AutomationId="TakePhotoButton"
+                        Command="{Binding TakePhotoCommand}"
+                        BackgroundColor="Transparent"
+                        BorderColor="{StaticResource ParkingAccent}"
+                        BorderWidth="2"
+                        TextColor="{StaticResource ParkingAccent}"
+                        CornerRadius="14"
+                        FontFamily="OpenSansSemibold"
+                        FontSize="16"
+                        HeightRequest="52"
+                        HorizontalOptions="Fill" />
             </VerticalStackLayout>
         </Border>
 

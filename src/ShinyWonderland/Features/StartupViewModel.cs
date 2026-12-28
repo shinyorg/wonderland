@@ -25,7 +25,7 @@ public partial class StartupViewModel(
         catch (Exception ex)
         {
             Logger.LogWarning(ex, "Failed to navigate to MainPage");
-            await services.Dialogs.Alert("Startup Error", "An error occurred during startup. " + ex);
+            await services.Dialogs.Alert(Localize.Error, Localize.GeneralError);
         }
     }
     
@@ -54,7 +54,7 @@ public partial class StartupViewModel(
         catch (Exception ex)
         {
             Logger.LogWarning(ex, "Failed to start GPS");
-            await services.Dialogs.Alert("GPS Error", "Unable to start GPS tracking. " + ex);
+            await services.Dialogs.Alert(Localize.Error, Localize.ErrorRetrievingLocation);
         }
     }
 }

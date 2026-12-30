@@ -282,13 +282,19 @@
   .final p { color: rgba(255,255,255,.85); font-size: 18px; margin: 0 auto 32px; max-width: 560px; }
   .final .cta-row { justify-content: center; }
 
-  footer { border-top: 1px solid var(--line); padding: 40px 0 50px; color: var(--muted); font-size: 14px; }
-  footer .wrap { display: grid; grid-template-columns: 1fr auto; gap: 20px; align-items: start; }
-  footer .fine { max-width: 720px; }
-  footer .fine p { margin: 6px 0; }
-  footer nav.flinks { position: static; background: none; border: 0; backdrop-filter: none; display: flex; gap: 20px; }
-  footer nav.flinks a { text-decoration: none; }
-  footer nav.flinks a:hover { color: var(--purple); }
+  footer { background: var(--ink); color: #B9B0DA; padding: 64px 0 34px; font-size: 14px; }
+  .foot-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 40px; }
+  .foot-brand img { width: 220px; height: auto; margin-bottom: 6px; }
+  .foot-brand p { max-width: 420px; margin: 10px 0; }
+  .foot-slogan { font: 600 18px/1.4 Fredoka, sans-serif; color: var(--yellow) !important; }
+  .foot-mail { font: 13px ui-monospace, "SF Mono", Menlo, monospace; user-select: all; }
+  footer h4 { font: 600 12px/1 Inter, sans-serif; text-transform: uppercase; letter-spacing: .12em; color: #7F76A8; margin: 8px 0 16px; }
+  .foot-grid > div:not(.foot-brand) { display: flex; flex-direction: column; gap: 10px; }
+  footer a { color: #D9D2F2; text-decoration: none; transition: color .2s; }
+  footer a:hover { color: #fff; }
+  .foot-legal { margin-top: 44px; padding-top: 24px; border-top: 1px solid rgba(255,255,255,.08); color: #7F76A8; font-size: 12.5px; }
+  .foot-legal p { max-width: 900px; margin: 6px 0; }
+  .foot-legal a { text-decoration: underline; text-underline-offset: 2px; color: #B9B0DA; }
 
   /* ---------- reveal ---------- */
   .reveal { opacity: 0; transform: translateY(28px); transition: opacity .8s ease, transform .8s ease; }
@@ -313,7 +319,8 @@
     .stat:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
     .map-phones { height: 600px; max-width: 520px; margin: 0 auto; width: 100%; }
     .assistant .split { gap: 50px; }
-    footer .wrap { grid-template-columns: 1fr; }
+    .foot-grid { grid-template-columns: 1fr 1fr; }
+    .foot-brand { grid-column: span 2; }
   }
   @media (max-width: 600px) {
     .features { grid-template-columns: 1fr; }
@@ -597,18 +604,36 @@
 </div>
 
 <footer>
-  <div class="wrap">
-    <div class="fine">
-      <a class="brand" href="#top"><img src="img/icon.png" alt="">Shiny Wonderland</a>
-      <p>Shiny Wonderland is an unofficial fan-made app. It is not affiliated with, endorsed by or sponsored by Canada's Wonderland or its owners. All park names are the property of their respective owners.</p>
-      <p>Wait times from <a href="https://themeparks.wiki/">ThemeParks.wiki</a> · Weather from <a href="https://open-meteo.com/">Open-Meteo</a> · Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a></p>
+  <div class="wrap foot-grid">
+    <div class="foot-brand">
+      <a href="https://shinysoft.biz" target="_blank" rel="noopener"><img src="img/shinysoft-logo.png" alt="ShinySoft Technologies" width="220" height="75"></a>
+      <p class="foot-slogan">Please keep your hands and feet inside the app at all times</p>
+      <p>Designed, built and maintained by ShinySoft Technologies, Ontario, Canada. We build apps like this one for clients, and maintain the open-source libraries that make them possible.</p>
+      <p class="foot-mail">allan@shinysoft.biz</p>
     </div>
-    <nav class="flinks">
+    <div>
+      <h4>Site</h4>
       <a href="#features">Features</a>
-      <a href="#map">Map</a>
-      <a href="https://github.com/shinyorg/wonderland">GitHub</a>
-      <a href="https://shinylib.net">Shiny</a>
-    </nav>
+      <a href="#map">Park map</a>
+      <a href="#assistant">Siri &amp; Gemini</a>
+      <a href="#open-source">Open source</a>
+    </div>
+    <div>
+      <h4>App</h4>
+      <a href="https://github.com/shinyorg/wonderland" target="_blank" rel="noopener">Source on GitHub</a>
+      <a href="https://github.com/shinyorg/wonderland/issues" target="_blank" rel="noopener">Report an issue</a>
+      <a href="https://github.com/shinyorg/wonderland#readme" target="_blank" rel="noopener">How it's made</a>
+    </div>
+    <div>
+      <h4>Shiny</h4>
+      <a href="https://www.shinylib.net" target="_blank" rel="noopener">shinylib.net</a>
+      <a href="https://github.com/shinyorg" target="_blank" rel="noopener">github.com/shinyorg</a>
+      <a href="https://shinysoft.biz/services/" target="_blank" rel="noopener">Work with us</a>
+    </div>
+  </div>
+  <div class="wrap foot-legal">
+    <p>© 2026 ShinySoft Technologies. Shiny Wonderland is open source. The Shiny .NET libraries are MIT.</p>
+    <p>Shiny Wonderland is an unofficial fan-made app. It is not affiliated with, endorsed by or sponsored by Canada's Wonderland or its owners. All park names are the property of their respective owners. Wait times from <a href="https://themeparks.wiki/" target="_blank" rel="noopener">ThemeParks.wiki</a> · Weather from <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> · Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a></p>
   </div>
 </footer>
 

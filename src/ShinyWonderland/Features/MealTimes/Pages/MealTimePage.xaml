@@ -1,272 +1,125 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             xmlns:shinyWonderland="clr-namespace:ShinyWonderland.Features.MealTimes.Pages"
-             xmlns:controls="clr-namespace:ShinyWonderland.Controls"
-             xmlns:data="clr-namespace:ShinyWonderland;assembly=ShinyWonderland"
-             x:DataType="shinyWonderland:MealTimeViewModel"
+             xmlns:pages="clr-namespace:ShinyWonderland.Features.MealTimes.Pages"
+             x:DataType="pages:MealTimeViewModel"
              x:Class="ShinyWonderland.Features.MealTimes.Pages.MealTimePage"
              AutomationId="MealTimePage"
-             Title="{Binding Localize.MealTimes}">
+             Title="{Binding Localize.MealTimes}"
+             BackgroundColor="{AppThemeBinding Light=#F6F4FB, Dark={StaticResource Gray950}}">
 
     <ScrollView>
-        <VerticalStackLayout Spacing="12" Padding="16,12">
+        <VerticalStackLayout Spacing="18" Padding="16,20,16,32">
 
-            <!-- ═══ Drink Pass Card ═══ -->
-            <Border StrokeThickness="0"
-                    Padding="0"
-                    BackgroundColor="{AppThemeBinding Light={StaticResource CardLight}, Dark={StaticResource CardDark}}">
-                <Border.StrokeShape>
-                    <RoundRectangle CornerRadius="16" />
-                </Border.StrokeShape>
-                <Border.Shadow>
-                    <Shadow Brush="{AppThemeBinding Light=#20000000, Dark=#40000000}"
-                            Offset="0,2" Radius="8" Opacity="1" />
-                </Border.Shadow>
-                <Grid RowDefinitions="Auto, *" Padding="0">
-                    <!-- Header -->
-                    <Border StrokeThickness="0" Padding="16,14" Grid.Row="0">
-                        <Border.StrokeShape>
-                            <RoundRectangle CornerRadius="16,16,0,0" />
-                        </Border.StrokeShape>
-                        <Border.Background>
-                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                                <GradientStop Color="{StaticResource MealDrink}" Offset="0.0" />
-                                <GradientStop Color="#0891B2" Offset="1.0" />
-                            </LinearGradientBrush>
-                        </Border.Background>
-                        <HorizontalStackLayout Spacing="8">
-                            <Label Text="&#x1F964;"
-                                   FontSize="20"
-                                   VerticalOptions="Center" />
-                            <Label Text="Drink Passes"
-                                   FontSize="18"
-                                   FontFamily="OpenSansSemibold"
-                                   FontAttributes="Bold"
-                                   TextColor="White"
-                                   VerticalOptions="Center" />
-                        </HorizontalStackLayout>
-                    </Border>
+            <VerticalStackLayout Spacing="4" Margin="4,0">
+                <Label Text="Your dining plan"
+                       FontSize="26"
+                       FontFamily="OpenSansSemibold"
+                       FontAttributes="Bold"
+                       TextColor="{AppThemeBinding Light={StaticResource Gray900}, Dark={StaticResource White}}" />
+                <Label Text="Use a pass and we'll let you know the moment the next one is ready."
+                       FontSize="14"
+                       TextColor="{AppThemeBinding Light={StaticResource Gray500}, Dark={StaticResource Gray400}}" />
+            </VerticalStackLayout>
 
-                    <!-- Body -->
-                    <VerticalStackLayout Grid.Row="1" Padding="20,16" Spacing="14">
-                        <!-- Counter -->
-                        <HorizontalStackLayout HorizontalOptions="Center" Spacing="16">
-                            <Border StrokeThickness="0"
-                                    BackgroundColor="{AppThemeBinding Light={StaticResource Gray100}, Dark={StaticResource Gray600}}"
-                                    HeightRequest="44" WidthRequest="44"
-                                    HorizontalOptions="Center">
-                                <Border.StrokeShape>
-                                    <RoundRectangle CornerRadius="12" />
-                                </Border.StrokeShape>
-                                <Button Text="-"
-                                        AutomationId="RemoveDrinkPassButton"
-                                        Command="{Binding RemoveDrinkPassCommand}"
-                                        BackgroundColor="Transparent"
-                                        TextColor="{AppThemeBinding Light={StaticResource Gray900}, Dark={StaticResource White}}"
-                                        FontSize="20"
-                                        FontAttributes="Bold"
-                                        Padding="0"
-                                        HeightRequest="44" WidthRequest="44" />
-                            </Border>
+            <pages:MealPassCardView BindingContext="{Binding Drink}"
+                                    AutomationPrefix="Drink"
+                                    Accent="#06B6D4"
+                                    AccentEnd="#3B6FF6"
+                                    ActionCommand="{Binding DrinkActionCommand, Source={RelativeSource AncestorType={x:Type pages:MealTimeViewModel}}, x:DataType=pages:MealTimeViewModel}"
+                                    AddCommand="{Binding AddDrinkPassCommand, Source={RelativeSource AncestorType={x:Type pages:MealTimeViewModel}}, x:DataType=pages:MealTimeViewModel}"
+                                    RemoveCommand="{Binding RemoveDrinkPassCommand, Source={RelativeSource AncestorType={x:Type pages:MealTimeViewModel}}, x:DataType=pages:MealTimeViewModel}" />
 
-                            <Label Text="{Binding DrinkPassCount}"
-                                   AutomationId="DrinkPassCountLabel"
-                                   FontSize="32"
-                                   FontFamily="OpenSansSemibold"
-                                   FontAttributes="Bold"
-                                   TextColor="{StaticResource MealDrink}"
-                                   VerticalOptions="Center"
-                                   HorizontalOptions="Center"
-                                   WidthRequest="60"
-                                   HorizontalTextAlignment="Center" />
+            <pages:MealPassCardView BindingContext="{Binding Food}"
+                                    AutomationPrefix="Food"
+                                    Accent="#FB923C"
+                                    AccentEnd="#E8366F"
+                                    ActionCommand="{Binding FoodActionCommand, Source={RelativeSource AncestorType={x:Type pages:MealTimeViewModel}}, x:DataType=pages:MealTimeViewModel}"
+                                    AddCommand="{Binding AddFoodPassCommand, Source={RelativeSource AncestorType={x:Type pages:MealTimeViewModel}}, x:DataType=pages:MealTimeViewModel}"
+                                    RemoveCommand="{Binding RemoveFoodPassCommand, Source={RelativeSource AncestorType={x:Type pages:MealTimeViewModel}}, x:DataType=pages:MealTimeViewModel}" />
 
-                            <Border StrokeThickness="0"
-                                    BackgroundColor="{AppThemeBinding Light={StaticResource Gray100}, Dark={StaticResource Gray600}}"
-                                    HeightRequest="44" WidthRequest="44"
-                                    HorizontalOptions="Center">
-                                <Border.StrokeShape>
-                                    <RoundRectangle CornerRadius="12" />
-                                </Border.StrokeShape>
-                                <Button Text="+"
-                                        AutomationId="AddDrinkPassButton"
-                                        Command="{Binding AddDrinkPassCommand}"
-                                        BackgroundColor="Transparent"
-                                        TextColor="{AppThemeBinding Light={StaticResource Gray900}, Dark={StaticResource White}}"
-                                        FontSize="20"
-                                        FontAttributes="Bold"
-                                        Padding="0"
-                                        HeightRequest="44" WidthRequest="44" />
-                            </Border>
-                        </HorizontalStackLayout>
-
-                        <!-- Use Pass button -->
-                        <Button Text="{Binding DrinkButtonText}"
-                                AutomationId="DrinkPassButton"
-                                Command="{Binding UseDrinkPassCommand}"
-                                IsEnabled="{Binding IsDrinkAvailable}"
-                                BackgroundColor="{StaticResource MealDrink}"
-                                TextColor="White"
-                                HorizontalOptions="Fill"
-                                CornerRadius="12"
-                                FontFamily="OpenSansSemibold"
-                                FontSize="15" />
-                    </VerticalStackLayout>
-                </Grid>
-            </Border>
-
-            <!-- ═══ Food Pass Card ═══ -->
-            <Border StrokeThickness="0"
-                    Padding="0"
-                    BackgroundColor="{AppThemeBinding Light={StaticResource CardLight}, Dark={StaticResource CardDark}}">
-                <Border.StrokeShape>
-                    <RoundRectangle CornerRadius="16" />
-                </Border.StrokeShape>
-                <Border.Shadow>
-                    <Shadow Brush="{AppThemeBinding Light=#20000000, Dark=#40000000}"
-                            Offset="0,2" Radius="8" Opacity="1" />
-                </Border.Shadow>
-                <Grid RowDefinitions="Auto, *" Padding="0">
-                    <!-- Header -->
-                    <Border StrokeThickness="0" Padding="16,14" Grid.Row="0">
-                        <Border.StrokeShape>
-                            <RoundRectangle CornerRadius="16,16,0,0" />
-                        </Border.StrokeShape>
-                        <Border.Background>
-                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                                <GradientStop Color="{StaticResource MealFood}" Offset="0.0" />
-                                <GradientStop Color="#EA580C" Offset="1.0" />
-                            </LinearGradientBrush>
-                        </Border.Background>
-                        <HorizontalStackLayout Spacing="8">
-                            <Label Text="&#x1F354;"
-                                   FontSize="20"
-                                   VerticalOptions="Center" />
-                            <Label Text="Food Passes"
-                                   FontSize="18"
-                                   FontFamily="OpenSansSemibold"
-                                   FontAttributes="Bold"
-                                   TextColor="White"
-                                   VerticalOptions="Center" />
-                        </HorizontalStackLayout>
-                    </Border>
-
-                    <!-- Body -->
-                    <VerticalStackLayout Grid.Row="1" Padding="20,16" Spacing="14">
-                        <!-- Counter -->
-                        <HorizontalStackLayout HorizontalOptions="Center" Spacing="16">
-                            <Border StrokeThickness="0"
-                                    BackgroundColor="{AppThemeBinding Light={StaticResource Gray100}, Dark={StaticResource Gray600}}"
-                                    HeightRequest="44" WidthRequest="44"
-                                    HorizontalOptions="Center">
-                                <Border.StrokeShape>
-                                    <RoundRectangle CornerRadius="12" />
-                                </Border.StrokeShape>
-                                <Button Text="-"
-                                        AutomationId="RemoveFoodPassButton"
-                                        Command="{Binding RemoveFoodPassCommand}"
-                                        BackgroundColor="Transparent"
-                                        TextColor="{AppThemeBinding Light={StaticResource Gray900}, Dark={StaticResource White}}"
-                                        FontSize="20"
-                                        FontAttributes="Bold"
-                                        Padding="0"
-                                        HeightRequest="44" WidthRequest="44" />
-                            </Border>
-
-                            <Label Text="{Binding FoodPassCount}"
-                                   AutomationId="FoodPassCountLabel"
-                                   FontSize="32"
-                                   FontFamily="OpenSansSemibold"
-                                   FontAttributes="Bold"
-                                   TextColor="{StaticResource MealFood}"
-                                   VerticalOptions="Center"
-                                   HorizontalOptions="Center"
-                                   WidthRequest="60"
-                                   HorizontalTextAlignment="Center" />
-
-                            <Border StrokeThickness="0"
-                                    BackgroundColor="{AppThemeBinding Light={StaticResource Gray100}, Dark={StaticResource Gray600}}"
-                                    HeightRequest="44" WidthRequest="44"
-                                    HorizontalOptions="Center">
-                                <Border.StrokeShape>
-                                    <RoundRectangle CornerRadius="12" />
-                                </Border.StrokeShape>
-                                <Button Text="+"
-                                        AutomationId="AddFoodPassButton"
-                                        Command="{Binding AddFoodPassCommand}"
-                                        BackgroundColor="Transparent"
-                                        TextColor="{AppThemeBinding Light={StaticResource Gray900}, Dark={StaticResource White}}"
-                                        FontSize="20"
-                                        FontAttributes="Bold"
-                                        Padding="0"
-                                        HeightRequest="44" WidthRequest="44" />
-                            </Border>
-                        </HorizontalStackLayout>
-
-                        <!-- Use Pass button -->
-                        <Button Text="{Binding FoodButtonText}"
-                                AutomationId="FoodPassButton"
-                                Command="{Binding UseFoodPassCommand}"
-                                IsEnabled="{Binding IsFoodAvailable}"
-                                BackgroundColor="{StaticResource MealFood}"
-                                TextColor="White"
-                                HorizontalOptions="Fill"
-                                CornerRadius="12"
-                                FontFamily="OpenSansSemibold"
-                                FontSize="15" />
-                    </VerticalStackLayout>
-                </Grid>
-            </Border>
-
-            <!-- ═══ History Section ═══ -->
-            <Label Text="Recent Activity"
-                   FontSize="14"
+            <!-- recent activity -->
+            <Label Text="RECENT ACTIVITY"
+                   FontSize="12"
                    FontFamily="OpenSansSemibold"
                    FontAttributes="Bold"
+                   CharacterSpacing="1.2"
                    TextColor="{AppThemeBinding Light={StaticResource Gray500}, Dark={StaticResource Gray400}}"
-                   Margin="4,8,0,0" />
+                   Margin="6,8,0,-6" />
 
-            <CollectionView AutomationId="MealHistoryCollectionView"
-                            ItemsSource="{Binding History}"
-                            HeightRequest="300">
-                <CollectionView.EmptyView>
-                    <controls:NoItemsView />
-                </CollectionView.EmptyView>
+            <Border AutomationId="MealHistoryCollectionView"
+                    StrokeThickness="0"
+                    Padding="6"
+                    BackgroundColor="{AppThemeBinding Light={StaticResource CardLight}, Dark={StaticResource CardDark}}">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="20" />
+                </Border.StrokeShape>
+                <Border.Shadow>
+                    <Shadow Brush="{AppThemeBinding Light=#14000000, Dark=#40000000}"
+                            Offset="0,3" Radius="10" Opacity="1" />
+                </Border.Shadow>
 
-                <CollectionView.ItemTemplate>
-                    <DataTemplate x:DataType="data:MealTimeHistoryRecord">
-                        <Border Margin="0,3"
-                                StrokeThickness="0"
-                                Padding="14,12"
-                                BackgroundColor="{AppThemeBinding Light={StaticResource CardLight}, Dark={StaticResource CardDark}}">
-                            <Border.StrokeShape>
-                                <RoundRectangle CornerRadius="12" />
-                            </Border.StrokeShape>
-                            <HorizontalStackLayout Spacing="12">
-                                <Border StrokeThickness="0"
-                                        HeightRequest="36" WidthRequest="36"
-                                        BackgroundColor="{AppThemeBinding Light={StaticResource Gray100}, Dark={StaticResource Gray600}}">
-                                    <Border.StrokeShape>
-                                        <RoundRectangle CornerRadius="10" />
-                                    </Border.StrokeShape>
-                                    <Label Text="{Binding Type}"
-                                           FontSize="12"
+                <Grid>
+                    <VerticalStackLayout IsVisible="{Binding HasNoHistory}"
+                                         Padding="16,22"
+                                         Spacing="4">
+                        <Label Text="🍽️"
+                               FontSize="28"
+                               HorizontalOptions="Center" />
+                        <Label Text="No passes used yet"
+                               FontSize="15"
+                               FontFamily="OpenSansSemibold"
+                               FontAttributes="Bold"
+                               HorizontalOptions="Center"
+                               TextColor="{AppThemeBinding Light={StaticResource Gray900}, Dark={StaticResource White}}" />
+                        <Label Text="Every drink and meal you redeem shows up here."
+                               FontSize="13"
+                               HorizontalOptions="Center"
+                               HorizontalTextAlignment="Center"
+                               TextColor="{AppThemeBinding Light={StaticResource Gray500}, Dark={StaticResource Gray400}}" />
+                    </VerticalStackLayout>
+
+                    <VerticalStackLayout IsVisible="{Binding HasHistory}"
+                                         BindableLayout.ItemsSource="{Binding HistoryItems}">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="pages:MealHistoryItem">
+                                <Grid ColumnDefinitions="Auto,*,Auto"
+                                      ColumnSpacing="12"
+                                      Padding="10,8">
+                                    <Border StrokeThickness="0"
+                                            WidthRequest="40"
+                                            HeightRequest="40"
+                                            BackgroundColor="#1A3B6FF6">
+                                        <Border.StrokeShape>
+                                            <RoundRectangle CornerRadius="20" />
+                                        </Border.StrokeShape>
+                                        <Border.Triggers>
+                                            <DataTrigger TargetType="Border" Binding="{Binding IsDrink}" Value="False">
+                                                <Setter Property="BackgroundColor" Value="#1AE8366F" />
+                                            </DataTrigger>
+                                        </Border.Triggers>
+                                        <Label Text="{Binding Emoji}"
+                                               FontSize="19"
+                                               HorizontalOptions="Center"
+                                               VerticalOptions="Center" />
+                                    </Border>
+                                    <Label Grid.Column="1"
+                                           Text="{Binding Title}"
+                                           FontSize="15"
                                            FontFamily="OpenSansSemibold"
-                                           FontAttributes="Bold"
-                                           HorizontalOptions="Center"
                                            VerticalOptions="Center"
-                                           TextColor="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryLight}}" />
-                                </Border>
-                                <Label Text="{Binding Timestamp, StringFormat='{0:g}'}"
-                                       VerticalOptions="Center"
-                                       FontSize="13"
-                                       TextColor="{AppThemeBinding Light={StaticResource Gray500}, Dark={StaticResource Gray400}}" />
-                            </HorizontalStackLayout>
-                        </Border>
-                    </DataTemplate>
-                    
-                </CollectionView.ItemTemplate>
-            </CollectionView>
+                                           TextColor="{AppThemeBinding Light={StaticResource Gray900}, Dark={StaticResource White}}" />
+                                    <Label Grid.Column="2"
+                                           Text="{Binding When}"
+                                           FontSize="13"
+                                           VerticalOptions="Center"
+                                           TextColor="{AppThemeBinding Light={StaticResource Gray500}, Dark={StaticResource Gray400}}" />
+                                </Grid>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                </Grid>
+            </Border>
         </VerticalStackLayout>
     </ScrollView>
 </ContentPage>

@@ -2,109 +2,149 @@ namespace ShinyWonderland.Features.MealTimes.Pages;
 
 
 [ShellMap<MealTimePage>(registerRoute: false)]
-public partial class MealTimeViewModel(ViewModelServices services) : BaseViewModel(services)
+public partial class MealTimeViewModel(
+    ViewModelServices services,
+    IOptions<MealTimeOptions> options
+) : BaseViewModel(services)
 {
-    [ObservableProperty] List<MealTimeHistoryRecord> history;
+    const int MaxHistory = 20;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasHistory))]
+    [NotifyPropertyChangedFor(nameof(HasNoHistory))]
+    List<MealHistoryItem> historyItems = [];
+
+    [ObservableProperty] List<MealTimeHistoryRecord> history = [];
     [ObservableProperty] MealTimeAvailability? availability;
-    [ObservableProperty] string drinkButtonText = "";
-    [ObservableProperty] string foodButtonText = "";
-    [ObservableProperty] bool isDrinkAvailable;
-    [ObservableProperty] bool isFoodAvailable;
-    [ObservableProperty] int drinkPassCount;
-    [ObservableProperty] int foodPassCount;
+
+    public MealPassCard Drink { get; } = new(MealTimeType.Drink, "🥤", "Drinks", "drink", options.Value.DrinkTimeWait);
+    public MealPassCard Food { get; } = new(MealTimeType.Food, "🍔", "Meals", "meal", options.Value.FoodTimeWait);
+
+    public bool HasHistory => this.HistoryItems.Count > 0;
+    public bool HasNoHistory => this.HistoryItems.Count == 0;
+
 
     public override async void OnAppearing()
     {
         base.OnAppearing();
         try
         {
-            this.History = (await Mediator.Request(new GetMealTimeHistory())).Result;
-            await RefreshAvailability();
+            await this.LoadHistory();
+            await this.RefreshAvailability();
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Failed to load meal times");
         }
 
-        // Observable
-        //     .Interval(TimeSpan.FromSeconds(1))
-        //     .Subscribe(async _ => await RefreshAvailability())
-        //     .DisposedBy(this.DeactivateWith);
+        this.RunCountdown();
+    }
+
+
+    // ticks the countdown while the page is up - only goes back to the database while a pass is cooling down
+    async void RunCountdown()
+    {
+        try
+        {
+            using var timer = new PeriodicTimer(TimeSpan.FromSeconds(1), services.TimeProvider);
+            while (await timer.WaitForNextTickAsync(this.DeactivateToken))
+            {
+                if (this.Drink.IsCoolingDown || this.Food.IsCoolingDown)
+                    await this.RefreshAvailability();
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // page went away
+        }
+        catch (Exception ex)
+        {
+            Logger.LogWarning(ex, "Meal pass countdown stopped");
+        }
     }
 
 
     async Task RefreshAvailability()
     {
         var result = (await Mediator.Request(new GetMealTimeAvailability())).Result;
+        var now = services.TimeProvider.GetUtcNow();
+
         this.Availability = result;
-        this.DrinkPassCount = result.DrinkPassCount;
-        this.FoodPassCount = result.FoodPassCount;
-        this.IsDrinkAvailable = result is { HasDrinkPasses: true, IsDrinkAvailable: true };
-        this.IsFoodAvailable = result is { HasFoodPasses: true, IsFoodAvailable: true };
-        this.DrinkButtonText = GetButtonText(result.DrinkPassCount, result.IsDrinkAvailable, result.NextDrinkAvailableIn);
-        this.FoodButtonText = GetButtonText(result.FoodPassCount, result.IsFoodAvailable, result.NextFoodAvailableIn);
+        this.Drink.Update(result.DrinkPassCount, result.DrinkPasses, result.NextDrinkAvailableIn, now);
+        this.Food.Update(result.FoodPassCount, result.FoodPasses, result.NextFoodAvailableIn, now);
     }
 
-    static string GetButtonText(int passCount, bool isAvailable, TimeSpan? nextAvailableIn)
+
+    async Task LoadHistory()
     {
-        if (passCount == 0)
-            return "Add Pass";
-        if (isAvailable)
-            return "Use Pass";
-        if (nextAvailableIn != null)
-            return $"{(int)nextAvailableIn.Value.TotalMinutes:D2}:{nextAvailableIn.Value.Seconds:D2}";
-        return "Use Pass";
+        this.History = (await Mediator.Request(new GetMealTimeHistory())).Result ?? [];
+
+        var today = services.TimeProvider.GetLocalNow().Date;
+        this.HistoryItems = this.History
+            .OrderByDescending(x => x.Timestamp)
+            .Take(MaxHistory)
+            .Select(x => new MealHistoryItem(
+                x.Type == MealTimeType.Drink ? "🥤" : "🍔",
+                x.Type == MealTimeType.Drink ? "Drink pass used" : "Meal pass used",
+                x.Timestamp.Date == today
+                    ? x.Timestamp.ToString("h:mm tt")
+                    : x.Timestamp.ToString("ddd MMM d · h:mm tt"),
+                x.Type == MealTimeType.Drink
+            ))
+            .ToList();
     }
+
+
+    // the big button: adds the first pass when there are none, otherwise uses one
+    [RelayCommand]
+    Task DrinkAction() => this.Drink.HasNoPasses ? this.AddDrinkPass() : this.UseDrinkPass();
 
     [RelayCommand]
-    async Task UseDrinkPass()
-    {
-        await Mediator.Send(new UseMealPassCommand(MealTimeType.Drink));
-        this.History = (await Mediator.Request(new GetMealTimeHistory())).Result;
-        await RefreshAvailability();
-    }
+    Task FoodAction() => this.Food.HasNoPasses ? this.AddFoodPass() : this.UseFoodPass();
+
 
     [RelayCommand]
-    async Task UseFoodPass()
-    {
-        await Mediator.Send(new UseMealPassCommand(MealTimeType.Food));
-        this.History = (await Mediator.Request(new GetMealTimeHistory())).Result;
-        await RefreshAvailability();
-    }
+    Task UseDrinkPass() => this.UsePass(MealTimeType.Drink);
 
     [RelayCommand]
-    async Task AddDrinkPass()
-    {
-        await Mediator.Send(new AddMealPassCommand(MealTimeType.Drink));
-        await RefreshAvailability();
-    }
+    Task UseFoodPass() => this.UsePass(MealTimeType.Food);
 
     [RelayCommand]
-    async Task AddFoodPass()
-    {
-        await Mediator.Send(new AddMealPassCommand(MealTimeType.Food));
-        await RefreshAvailability();
-    }
+    Task AddDrinkPass() => this.AddPass(MealTimeType.Drink);
 
     [RelayCommand]
-    async Task RemoveDrinkPass()
-    {
-        if (this.Availability?.DrinkPasses.Count > 0)
-        {
-            var pass = this.Availability.DrinkPasses.Last();
-            await Mediator.Send(new RemoveMealPassCommand(pass.PassId));
-            await RefreshAvailability();
-        }
-    }
+    Task AddFoodPass() => this.AddPass(MealTimeType.Food);
 
     [RelayCommand]
-    async Task RemoveFoodPass()
+    Task RemoveDrinkPass() => this.RemovePass(this.Availability?.DrinkPasses);
+
+    [RelayCommand]
+    Task RemoveFoodPass() => this.RemovePass(this.Availability?.FoodPasses);
+
+
+    async Task UsePass(MealTimeType type)
     {
-        if (this.Availability?.FoodPasses.Count > 0)
-        {
-            var pass = this.Availability.FoodPasses.Last();
-            await Mediator.Send(new RemoveMealPassCommand(pass.PassId));
-            await RefreshAvailability();
-        }
+        await Mediator.Send(new UseMealPassCommand(type));
+        await this.LoadHistory();
+        await this.RefreshAvailability();
+    }
+
+
+    async Task AddPass(MealTimeType type)
+    {
+        await Mediator.Send(new AddMealPassCommand(type));
+        await this.RefreshAvailability();
+    }
+
+
+    async Task RemovePass(List<MealPassAvailability>? passes)
+    {
+        if (passes is not { Count: > 0 })
+            return;
+
+        // drop a pass that is ready before one that is cooling down, so removing never resets a countdown
+        var pass = passes.LastOrDefault(x => x.IsAvailable) ?? passes.Last();
+        await Mediator.Send(new RemoveMealPassCommand(pass.PassId));
+        await this.RefreshAvailability();
     }
 }

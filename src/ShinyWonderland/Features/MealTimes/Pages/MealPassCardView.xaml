@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:pages="clr-namespace:ShinyWonderland.Features.MealTimes.Pages"
+             x:Class="ShinyWonderland.Features.MealTimes.Pages.MealPassCardView"
+             x:DataType="pages:MealPassCard"
+             x:Name="Self">
+
+    <ContentView.Resources>
+        <Style x:Key="StepperButton" TargetType="Button">
+            <Setter Property="WidthRequest" Value="36" />
+            <Setter Property="HeightRequest" Value="36" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="CornerRadius" Value="18" />
+            <Setter Property="FontSize" Value="20" />
+            <Setter Property="FontAttributes" Value="Bold" />
+            <Setter Property="TextColor" Value="White" />
+            <Setter Property="BackgroundColor" Value="Transparent" />
+            <Setter Property="Shadow" Value="{x:Null}" />
+            <Setter Property="VisualStateManager.VisualStateGroups">
+                <VisualStateGroupList>
+                    <VisualStateGroup x:Name="CommonStates">
+                        <VisualState x:Name="Normal" />
+                        <VisualState x:Name="Disabled">
+                            <VisualState.Setters>
+                                <Setter Property="TextColor" Value="#66FFFFFF" />
+                                <Setter Property="BackgroundColor" Value="Transparent" />
+                            </VisualState.Setters>
+                        </VisualState>
+                    </VisualStateGroup>
+                </VisualStateGroupList>
+            </Setter>
+        </Style>
+    </ContentView.Resources>
+
+    <Border StrokeThickness="0"
+            Padding="0"
+            BackgroundColor="{AppThemeBinding Light={StaticResource CardLight}, Dark={StaticResource CardDark}}">
+        <Border.StrokeShape>
+            <RoundRectangle CornerRadius="24" />
+        </Border.StrokeShape>
+        <Border.Shadow>
+            <Shadow Brush="{AppThemeBinding Light=#22000000, Dark=#55000000}"
+                    Offset="0,6" Radius="18" Opacity="1" />
+        </Border.Shadow>
+
+        <VerticalStackLayout>
+            <!-- header: gradient band with the pass type and the pass count stepper -->
+            <Grid x:Name="Header"
+                  ColumnDefinitions="Auto,*,Auto"
+                  ColumnSpacing="14"
+                  Padding="18,18,14,18">
+
+                <Border StrokeThickness="0"
+                        BackgroundColor="#33FFFFFF"
+                        WidthRequest="52"
+                        HeightRequest="52"
+                        VerticalOptions="Center">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="26" />
+                    </Border.StrokeShape>
+                    <Label Text="{Binding Emoji}"
+                           FontSize="26"
+                           HorizontalOptions="Center"
+                           VerticalOptions="Center" />
+                </Border>
+
+                <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="1">
+                    <Label Text="{Binding Title}"
+                           FontSize="21"
+                           FontFamily="OpenSansSemibold"
+                           FontAttributes="Bold"
+                           TextColor="White" />
+                    <Label Text="{Binding IntervalText}"
+                           FontSize="13"
+                           TextColor="#E6FFFFFF" />
+                </VerticalStackLayout>
+
+                <!-- − 2 passes + -->
+                <Border Grid.Column="2"
+                        StrokeThickness="0"
+                        BackgroundColor="#30FFFFFF"
+                        Padding="2"
+                        VerticalOptions="Center">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="20" />
+                    </Border.StrokeShape>
+                    <HorizontalStackLayout>
+                        <Button x:Name="RemoveButton"
+                                Text="−"
+                                Command="{Binding RemoveCommand, Source={x:Reference Self}, x:DataType=pages:MealPassCardView}"
+                                IsEnabled="{Binding HasPasses}"
+                                SemanticProperties.Description="Remove a pass"
+                                Style="{StaticResource StepperButton}" />
+                        <Label x:Name="CountLabel"
+                               Text="{Binding PassCountText}"
+                               FontSize="13"
+                               FontFamily="OpenSansSemibold"
+                               FontAttributes="Bold"
+                               TextColor="White"
+                               MinimumWidthRequest="62"
+                               HorizontalTextAlignment="Center"
+                               VerticalOptions="Center" />
+                        <Button x:Name="AddButton"
+                                Text="+"
+                                Command="{Binding AddCommand, Source={x:Reference Self}, x:DataType=pages:MealPassCardView}"
+                                SemanticProperties.Description="Add a pass"
+                                Style="{StaticResource StepperButton}" />
+                    </HorizontalStackLayout>
+                </Border>
+            </Grid>
+
+            <!-- body: ready / countdown, progress and the big button -->
+            <VerticalStackLayout Padding="20,18,20,20" Spacing="14">
+                <Grid>
+                    <VerticalStackLayout Spacing="2">
+                        <Label x:Name="StatusLabel"
+                               Text="{Binding StatusText}"
+                               FontSize="30"
+                               FontFamily="OpenSansSemibold"
+                               FontAttributes="Bold">
+                            <Label.Style>
+                                <Style TargetType="Label">
+                                    <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource Gray900}, Dark={StaticResource White}}" />
+                                    <Style.Triggers>
+                                        <DataTrigger TargetType="Label" Binding="{Binding IsReady}" Value="True">
+                                            <Setter Property="TextColor" Value="#1E9E45" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Label.Style>
+                        </Label>
+                        <Label Text="{Binding StatusCaption}"
+                               FontSize="14"
+                               TextColor="{AppThemeBinding Light={StaticResource Gray500}, Dark={StaticResource Gray400}}" />
+                    </VerticalStackLayout>
+                </Grid>
+
+                <!-- cooldown bar: a track with a fill whose width follows Progress -->
+                <Grid x:Name="Track"
+                      IsVisible="{Binding IsCoolingDown}"
+                      HeightRequest="10"
+                      SizeChanged="OnTrackSizeChanged">
+                    <Border StrokeThickness="0"
+                            BackgroundColor="{AppThemeBinding Light={StaticResource Gray100}, Dark={StaticResource Gray600}}">
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="5" />
+                        </Border.StrokeShape>
+                    </Border>
+                    <Border x:Name="Fill"
+                            StrokeThickness="0"
+                            HorizontalOptions="Start"
+                            WidthRequest="0">
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="5" />
+                        </Border.StrokeShape>
+                    </Border>
+                </Grid>
+
+                <Button x:Name="ActionButton"
+                        Text="{Binding ButtonText}"
+                        Command="{Binding ActionCommand, Source={x:Reference Self}, x:DataType=pages:MealPassCardView}"
+                        IsEnabled="{Binding IsButtonEnabled}"
+                        TextColor="White"
+                        CornerRadius="16"
+                        HeightRequest="54"
+                        FontFamily="OpenSansSemibold"
+                        FontAttributes="Bold"
+                        FontSize="16" />
+            </VerticalStackLayout>
+        </VerticalStackLayout>
+    </Border>
+</ContentView>

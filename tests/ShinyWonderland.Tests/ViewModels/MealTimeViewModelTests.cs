@@ -36,7 +36,12 @@ public class MealTimeViewModelTests
 
         SetupDefaultAvailability();
 
-        viewModel = new MealTimeViewModel(services);
+        viewModel = new MealTimeViewModel(services, Options.Create(new MealTimeOptions
+        {
+            Enabled = true,
+            DrinkTimeWait = TimeSpan.FromMinutes(15),
+            FoodTimeWait = TimeSpan.FromMinutes(90)
+        }));
     }
 
     void SetupDefaultAvailability()
@@ -123,7 +128,7 @@ public class MealTimeViewModelTests
         viewModel.OnAppearing();
         await Task.Delay(100);
 
-        await Assert.That(viewModel.DrinkButtonText).IsEqualTo("Add Pass");
-        await Assert.That(viewModel.FoodButtonText).IsEqualTo("Add Pass");
+        await Assert.That(viewModel.Drink.ButtonText).IsEqualTo("Add Pass");
+        await Assert.That(viewModel.Food.ButtonText).IsEqualTo("Add Pass");
     }
 }

@@ -22,7 +22,7 @@
         <Tab x:Name="ParkingTab" Icon="parking" Route="parking" AutomationId="ParkingTab">
             <ShellContent ContentTemplate="{DataTemplate parkingPages:ParkingPage}"/>
         </Tab>
-        <Tab x:Name="MealTimesTab" Icon="hours" Route="mealtimes" AutomationId="MealTimesTab">
+        <Tab x:Name="MealTimesTab" Icon="meal" Route="mealtimes" AutomationId="MealTimesTab">
             <ShellContent ContentTemplate="{DataTemplate mealTimesPages:MealTimePage}"/>
         </Tab>
         <Tab x:Name="HoursTab" Icon="hours" Route="hours" AutomationId="HoursTab">

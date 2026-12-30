@@ -41,6 +41,6 @@
         <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.13.0"/>
         <PackageVersion Include="Imposter" Version="1.0.13"/>
         <PackageVersion Include="Shouldly" Version="4.3.0"/>
-        <PackageVersion Include="TUnit" Version="1.95.10"/>
+        <PackageVersion Include="TUnit" Version="1.96.0"/>
     </ItemGroup>
 </Project>

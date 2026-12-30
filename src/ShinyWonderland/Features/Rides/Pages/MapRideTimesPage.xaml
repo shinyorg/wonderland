@@ -2,26 +2,98 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:shinyWonderland="clr-namespace:ShinyWonderland.Features.Rides.Pages"
-             xmlns:maps="http://schemas.microsoft.com/dotnet/2021/maui/maps"
+             xmlns:parkMap="clr-namespace:ShinyWonderland.Controls.ParkMap"
              x:Class="ShinyWonderland.Features.Rides.Pages.MapRideTimesPage"
              AutomationId="MapRideTimesPage"
              x:DataType="shinyWonderland:MapRideTimesViewModel"
              Title="{Binding Localize.RideTimes}">
-    
-    <maps:Map x:Name="TheMap"
-              AutomationId="RidesMap"
-              ItemsSource="{Binding Rides}" 
-              IsShowingUser="True"
-              IsScrollEnabled="True"
-              IsZoomEnabled="True"
-              MapType="Street"
-              VerticalOptions="Fill"
-              HorizontalOptions="Fill">
-        <maps:Map.ItemTemplate>
-            <DataTemplate x:DataType="shinyWonderland:MapItem">
-                <maps:Pin Label="{Binding Text}"
-                          Location="{Binding Location}" />
-            </DataTemplate>
-        </maps:Map.ItemTemplate>
-    </maps:Map>
+
+    <ContentPage.Resources>
+        <Style x:Key="MapButton" TargetType="Button">
+            <Setter Property="WidthRequest" Value="44" />
+            <Setter Property="HeightRequest" Value="44" />
+            <Setter Property="CornerRadius" Value="22" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="FontSize" Value="20" />
+            <Setter Property="FontAttributes" Value="Bold" />
+            <Setter Property="BackgroundColor" Value="White" />
+            <Setter Property="TextColor" Value="{StaticResource Primary}" />
+            <Setter Property="Shadow">
+                <Shadow Brush="Black" Offset="0,2" Radius="6" Opacity="0.25" />
+            </Setter>
+        </Style>
+        <Style x:Key="LegendDot" TargetType="Ellipse">
+            <Setter Property="WidthRequest" Value="10" />
+            <Setter Property="HeightRequest" Value="10" />
+            <Setter Property="VerticalOptions" Value="Center" />
+        </Style>
+        <Style x:Key="LegendText" TargetType="Label">
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="TextColor" Value="#1E1E2E" />
+            <Setter Property="VerticalOptions" Value="Center" />
+            <Setter Property="Margin" Value="3,0,8,0" />
+        </Style>
+    </ContentPage.Resources>
+
+    <Grid>
+        <parkMap:ParkMapView x:Name="TheMap"
+                             AutomationId="RidesMap"
+                             Rides="{Binding Rides}"
+                             UserPosition="{Binding UserPosition}"
+                             ParkingPosition="{Binding ParkingPosition}"
+                             SelectedRide="{Binding SelectedRide}" />
+
+        <!-- zoom & locate -->
+        <VerticalStackLayout HorizontalOptions="End"
+                             VerticalOptions="Center"
+                             Margin="0,0,12,0"
+                             Spacing="10">
+            <Button Text="+"
+                    AutomationId="MapZoomIn"
+                    SemanticProperties.Description="Zoom in"
+                    Style="{StaticResource MapButton}"
+                    Clicked="OnZoomIn" />
+            <Button Text="−"
+                    AutomationId="MapZoomOut"
+                    SemanticProperties.Description="Zoom out"
+                    Style="{StaticResource MapButton}"
+                    Clicked="OnZoomOut" />
+            <Button Text="⌂"
+                    AutomationId="MapShowPark"
+                    SemanticProperties.Description="Show the whole park"
+                    Style="{StaticResource MapButton}"
+                    Clicked="OnShowPark" />
+            <Button Text="◎"
+                    AutomationId="MapCenterOnMe"
+                    SemanticProperties.Description="Show where I am"
+                    Style="{StaticResource MapButton}"
+                    Clicked="OnCenterOnMe" />
+            <Button Text="P"
+                    AutomationId="MapCenterOnCar"
+                    SemanticProperties.Description="Show where I parked"
+                    Style="{StaticResource MapButton}"
+                    IsVisible="{Binding HasParking}"
+                    Clicked="OnCenterOnCar" />
+        </VerticalStackLayout>
+
+        <!-- wait legend -->
+        <Border HorizontalOptions="End"
+                VerticalOptions="End"
+                Margin="0,0,12,12"
+                Padding="10,6"
+                BackgroundColor="#EBFFFFFF"
+                StrokeThickness="0"
+                StrokeShape="RoundRectangle 14">
+            <HorizontalStackLayout>
+                <Ellipse Fill="#22A447" Style="{StaticResource LegendDot}" />
+                <Label Text="≤20" Style="{StaticResource LegendText}" />
+                <Ellipse Fill="#F09A00" Style="{StaticResource LegendDot}" />
+                <Label Text="≤45" Style="{StaticResource LegendText}" />
+                <Ellipse Fill="#E2373F" Style="{StaticResource LegendDot}" />
+                <Label Text="45+" Style="{StaticResource LegendText}" />
+                <Ellipse Fill="#9A98A6" Style="{StaticResource LegendDot}" />
+                <Label Text="Closed" Style="{StaticResource LegendText}" Margin="3,0,0,0" />
+            </HorizontalStackLayout>
+        </Border>
+    </Grid>
 </ContentPage>

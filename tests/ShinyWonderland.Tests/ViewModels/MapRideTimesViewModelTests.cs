@@ -1,3 +1,5 @@
+using ShinyWonderland.Contracts;
+using ShinyWonderland.Controls.ParkMap;
 using ShinyWonderland.Features.Rides;
 
 namespace ShinyWonderland.Tests.ViewModels;
@@ -41,7 +43,7 @@ public class MapRideTimesViewModelTests
     }
 
     [Test]
-    public async Task OnAppearing_ShouldLoadOpenRidesWithPositions()
+    public async Task OnAppearing_ShouldLoadRidesWithPositions()
     {
         var rides = new List<RideTime>
         {
@@ -56,9 +58,18 @@ public class MapRideTimesViewModelTests
         viewModel.OnAppearing();
         await Task.Delay(100);
 
-        await Assert.That(viewModel.Rides).IsNotNull();
-        await Assert.That(viewModel.Rides.Count).IsEqualTo(2); // Only open rides with positions
-        await Assert.That(viewModel.Rides.All(r => r.Text.Contains("Wait:"))).IsTrue();
+        // closed rides stay on the map (greyed out) - only rides without a position are dropped
+        await Assert.That(viewModel.Rides.Count).IsEqualTo(3);
+        await Assert.That(viewModel.Rides.Any(r => r.Name == "No Position Ride")).IsFalse();
+
+        var closed = viewModel.Rides.Single(r => r.Id == "2");
+        await Assert.That(closed.IsOpen).IsFalse();
+
+        var open = viewModel.Rides.Single(r => r.Id == "1");
+        await Assert.That(open.IsOpen).IsTrue();
+        await Assert.That(open.WaitTimeMinutes).IsEqualTo(30);
+        await Assert.That(open.PaidWaitTimeMinutes).IsEqualTo(10);
+        await Assert.That(open.Position.Latitude).IsEqualTo(33.8121);
     }
 
     [Test]
@@ -75,12 +86,12 @@ public class MapRideTimesViewModelTests
     }
 
     [Test]
-    public async Task OnAppearing_WithNoOpenRides_ShouldReturnEmptyList()
+    public async Task OnAppearing_WithNoRidePositions_ShouldReturnEmptyList()
     {
         var rides = new List<RideTime>
         {
-            new("1", "Closed Ride 1", null, null, new Position(33.8121, -117.9190), false, null),
-            new("2", "Closed Ride 2", null, null, new Position(33.8122, -117.9191), false, null)
+            new("1", "Ride 1", 10, null, null, true, null),
+            new("2", "Ride 2", null, null, null, false, null)
         };
 
         mediator.SetupRequest<GetCurrentRideTimes, List<RideTime>>(rides);
@@ -93,17 +104,25 @@ public class MapRideTimesViewModelTests
     }
 
     [Test]
-    public async Task MapItem_ShouldContainFormattedText()
+    public async Task GpsEvent_ShouldMoveUserPosition()
     {
-        var mapItem = new MapItem(
-            "Test Ride\nWait: 30 min\nPaid Wait: 10 min",
-            new Microsoft.Maui.Devices.Sensors.Location(33.8121, -117.9190)
-        );
+        var position = new Position(43.842, -79.541);
+        await viewModel.Handle(new GpsEvent(position), null!, CancellationToken.None);
 
-        await Assert.That(mapItem.Text).Contains("Test Ride");
-        await Assert.That(mapItem.Text).Contains("Wait: 30 min");
-        await Assert.That(mapItem.Text).Contains("Paid Wait: 10 min");
-        await Assert.That(mapItem.Location.Latitude).IsEqualTo(33.8121);
+        await Assert.That(viewModel.UserPosition).IsEqualTo(position);
+    }
+
+    [Test]
+    public async Task ParkingLocationChangedEvent_ShouldMoveAndClearCar()
+    {
+        var position = new Position(43.843, -79.537);
+        await viewModel.Handle(new ParkingLocationChangedEvent(position), null!, CancellationToken.None);
+        await Assert.That(viewModel.ParkingPosition).IsEqualTo(position);
+        await Assert.That(viewModel.HasParking).IsTrue();
+
+        await viewModel.Handle(new ParkingLocationChangedEvent(null), null!, CancellationToken.None);
+        await Assert.That(viewModel.ParkingPosition).IsNull();
+        await Assert.That(viewModel.HasParking).IsFalse();
     }
 
     [Test]

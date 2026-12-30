@@ -26,6 +26,12 @@ public partial class AppSettings : ObservableObject
     public partial RideOrder Ordering { get; set; }
     
     [Bind] public partial Position? ParkingLocation { get; set; }
+
+    /// <summary>
+    /// Set once a live GPS reading puts the user inside the park; cleared when one puts them back outside.
+    /// The "you've left the park" notification only fires on that transition.
+    /// </summary>
+    [Bind] public partial bool IsInPark { get; set; }
 }
 
 public enum RideOrder

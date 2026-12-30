@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs><clipPath id="upper"><rect x="0" y="0" width="1024" height="672"/></clipPath></defs>
+  <g fill="none" stroke-linecap="round">
+    <!-- shadow -->
+    <g stroke="#2A0E6B" stroke-opacity="0.25" transform="translate(0 14)">
+      <circle cx="512" cy="530" r="182" stroke-width="44"/>
+      <path d="M214 712 H810" stroke-width="44"/>
+    </g>
+    <!-- ties -->
+    <circle cx="512" cy="530" r="182" stroke="#FFD34E" stroke-width="58" stroke-dasharray="12 40" stroke-linecap="butt" clip-path="url(#upper)"/>
+    <path d="M226 712 H798" stroke="#FFD34E" stroke-width="58" stroke-dasharray="12 40" stroke-linecap="butt"/>
+    <!-- rails -->
+    <circle cx="512" cy="530" r="208" stroke="#FFFFFF" stroke-width="24"/>
+    <circle cx="512" cy="530" r="156" stroke="#FFFFFF" stroke-width="24"/>
+    <path d="M214 738 H810 M214 686 H810" stroke="#FFFFFF" stroke-width="24"/>
+    <!-- clock hands -->
+    <path d="M512 530 V430 M512 530 L578 568" stroke="#FFFFFF" stroke-width="30"/>
+  </g>
+  <circle cx="512" cy="530" r="22" fill="#FFD34E"/>
+  <!-- coaster car riding the loop -->
+  <g transform="rotate(45 512 530) translate(512 322)">
+    <rect x="-46" y="-62" width="92" height="56" rx="18" fill="#FF5A7A" stroke="#FFFFFF" stroke-width="10"/>
+    <circle cx="-24" cy="-4" r="11" fill="#2A0E6B"/>
+    <circle cx="24" cy="-4" r="11" fill="#2A0E6B"/>
+  </g>
+  <!-- sparkle -->
+  <path d="M800 236 C806 274 818 286 856 292 C818 298 806 310 800 348 C794 310 782 298 744 292 C782 286 794 274 800 236 Z" fill="#FFFFFF"/>
+  <circle cx="250" cy="330" r="14" fill="#FFFFFF" fill-opacity="0.8"/>
+</svg>

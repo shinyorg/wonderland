@@ -76,7 +76,7 @@
         <PackageReference Include="Shiny.Extensions.DependencyInjection"/>
         <PackageReference Include="Shiny.Extensions.Reactive"/>
         <PackageReference Include="Shiny.Maui.Shell"/>
-        <PackageReference Include="Shiny.Maui.Shell.UxDiversDialogs"/>
+        <PackageReference Include="Shiny.Maui.Shell.ShinyDialogs"/>
         <PackageReference Include="Shiny.Maui.Controls"/>
         <PackageReference Include="Shiny.Mediator.Maui"/>
         <PackageReference Include="Shiny.Mediator.Sentry"/>

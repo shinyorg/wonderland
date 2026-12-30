@@ -13,22 +13,22 @@
                   Route="startup"/>
 
     <TabBar Route="main">
-        <Tab Title="{Binding Localize.RideTimes}" Icon="ride_time" Route="ridetimes" AutomationId="RideTimesTab">
+        <Tab x:Name="RideTimesTab" Icon="ride_time" Route="ridetimes" AutomationId="RideTimesTab">
             <ShellContent ContentTemplate="{DataTemplate ridePages:RideTimesPage}"/>
         </Tab>
         <Tab Title="Map" Icon="map" Route="ridetimesmap" AutomationId="MapRideTimesTab">
             <ShellContent ContentTemplate="{DataTemplate ridePages:MapRideTimesPage}"/>
         </Tab>
-        <Tab Title="{Binding Localize.Parking}" Icon="parking" Route="parking" AutomationId="ParkingTab">
+        <Tab x:Name="ParkingTab" Icon="parking" Route="parking" AutomationId="ParkingTab">
             <ShellContent ContentTemplate="{DataTemplate parkingPages:ParkingPage}"/>
         </Tab>
-        <Tab Title="{Binding Localize.MealTimes}" Icon="hours" Route="mealtimes" AutomationId="MealTimesTab" IsVisible="{Binding IsMealPassEnabled}">
+        <Tab x:Name="MealTimesTab" Icon="hours" Route="mealtimes" AutomationId="MealTimesTab">
             <ShellContent ContentTemplate="{DataTemplate mealTimesPages:MealTimePage}"/>
         </Tab>
-        <Tab Title="{Binding Localize.Hours}" Icon="hours" Route="hours" AutomationId="HoursTab">
+        <Tab x:Name="HoursTab" Icon="hours" Route="hours" AutomationId="HoursTab">
             <ShellContent ContentTemplate="{DataTemplate hoursPages:HoursPage}"/>
         </Tab>
-        <Tab Title="{Binding Localize.Settings}" Icon="settings" Route="settings" AutomationId="SettingsTab">
+        <Tab x:Name="SettingsTab" Icon="settings" Route="settings" AutomationId="SettingsTab">
             <ShellContent ContentTemplate="{DataTemplate features:SettingsPage}"/>
         </Tab>
     </TabBar>

@@ -25,7 +25,7 @@
         <PackageVersion Include="Shiny.Extensions.Serialization" Version="6.0.3"/>
         <PackageVersion Include="Shiny.Maui.Controls" Version="3.2.1"/>
         <PackageVersion Include="Shiny.Maui.Shell" Version="8.0.1"/>
-        <PackageVersion Include="Shiny.Maui.Shell.UxDiversDialogs" Version="8.0.1"/>
+        <PackageVersion Include="Shiny.Maui.Shell.ShinyDialogs" Version="8.0.1"/>
         <PackageVersion Include="Shiny.Mediator.Maui" Version="7.0.0"/>
         <PackageVersion Include="Shiny.Mediator.Sentry" Version="7.0.0"/>
         <PackageVersion Include="Shiny.Mediator.AppFunctions" Version="7.0.0"/>

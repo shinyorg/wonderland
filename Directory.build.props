@@ -8,5 +8,6 @@
         <EnableSingleFileAnalyzer>true</EnableSingleFileAnalyzer>
         
         <ShinyMediatorGenerateJsonContext>true</ShinyMediatorGenerateJsonContext>
+        <ShinyMediatorGenerateContractKeys>true</ShinyMediatorGenerateContractKeys>
     </PropertyGroup>
 </Project>

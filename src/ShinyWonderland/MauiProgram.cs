@@ -31,7 +31,7 @@ public static class MauiProgram
             .UseShinyControls(x => x.AddDefaultMauiControlFeedback())
             .UseShinyShell(x => x
                 .AddGeneratedMaps()
-                .UseUxDiversDialogs()
+                .UseShinyDialogs()
             )
             .AddShinyMediator(
                 x => x

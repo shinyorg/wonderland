@@ -1,76 +1,38 @@
-using Microsoft.Maui.Controls.Maps;
-using Microsoft.Maui.Maps;
-
 namespace ShinyWonderland.Features.Parking.Pages;
 
 
 public partial class ParkingPage : ContentPage
 {
-    ParkingViewModel? observed;
-    
     public ParkingPage()
     {
         this.InitializeComponent();
     }
 
 
-    protected override void OnBindingContextChanged()
-    {
-        if (this.BindingContext is ParkingViewModel vm)
-        {
-            var mapSpan = MapSpan.FromCenterAndRadius(
-                new Location(vm.CenterOfPark.Latitude, vm.CenterOfPark.Longitude),
-                Microsoft.Maui.Maps.Distance.FromMeters(vm.MapStartZoomDistanceMeters)
-            );
-            this.ParkingMap.MoveToRegion(mapSpan);
-        }
-
-        base.OnBindingContextChanged();
-    }
-
-
-    // subscribed per appearance - disposing on disappear used to leave the pin frozen after switching tabs
+    // open on the car when there is one, so the page answers "where did I park" without a tap
     protected override void OnAppearing()
     {
         base.OnAppearing();
-        if (this.BindingContext is not ParkingViewModel vm)
-            return;
-
-        this.SetPin(vm.ParkLocation);
-        // plain event instead of WhenAnyProperty - that uses reflection, which isn't trim/AOT safe on iOS
-        this.observed = vm;
-        vm.PropertyChanged += this.OnViewModelPropertyChanged;
+        this.Dispatcher.Dispatch(this.ShowCarOrPark);
     }
 
 
-    protected override void OnDisappearing()
-    {
-        base.OnDisappearing();
-        if (this.observed != null)
-            this.observed.PropertyChanged -= this.OnViewModelPropertyChanged;
+    void OnZoomIn(object? sender, EventArgs e) => this.ParkingMap.ZoomIn();
+    void OnZoomOut(object? sender, EventArgs e) => this.ParkingMap.ZoomOut();
+    void OnShowPark(object? sender, EventArgs e) => this.ParkingMap.ShowPark();
+    void OnCenterOnCar(object? sender, EventArgs e) => this.ShowCarOrPark();
 
-        this.observed = null;
+    void OnCenterOnMe(object? sender, EventArgs e)
+    {
+        // off the map (not at the park yet) - show the park instead
+        if (this.ParkingMap.UserPosition is not { } me || !this.ParkingMap.CenterOn(me))
+            this.ParkingMap.ShowPark();
     }
 
 
-    void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    void ShowCarOrPark()
     {
-        if (e.PropertyName == nameof(ParkingViewModel.ParkLocation) && this.observed is { } vm)
-            this.Dispatcher.Dispatch(() => this.SetPin(vm.ParkLocation));
-    }
-
-
-    void SetPin(Position? position)
-    {
-        this.ParkingMap.Pins.Clear();
-        if (position == null)
-            return;
-
-        this.ParkingMap.Pins.Add(new Pin
-        {
-            Label = "YOU PARKED HERE",
-            Type = PinType.SavedPin,
-            Location = new Location(position.Latitude, position.Longitude)
-        });
+        if (this.ParkingMap.ParkingPosition is not { } car || !this.ParkingMap.CenterOn(car))
+            this.ParkingMap.ShowPark();
     }
 }

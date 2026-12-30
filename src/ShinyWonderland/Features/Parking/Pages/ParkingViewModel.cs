@@ -9,7 +9,8 @@ public partial class ParkingViewModel(
     IFileSystem fileSystem,
     IAppInfo appInfo
 ) : BaseViewModel(services),
-    IEventHandler<ParkingLocationChangedEvent>
+    IEventHandler<ParkingLocationChangedEvent>,
+    IEventHandler<GpsEvent>
 {
     const string PhotoFileName = "parked_photo.png";
 
@@ -17,6 +18,8 @@ public partial class ParkingViewModel(
     [NotifyPropertyChangedFor(nameof(IsParked))]
     [NotifyPropertyChangedFor(nameof(CommandText))]
     Position? parkLocation;
+
+    [ObservableProperty] Position? userPosition;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasParkedImage))]
@@ -27,9 +30,6 @@ public partial class ParkingViewModel(
     public string CommandText => this.ParkLocation == null
         ? Localize.SetParking
         : Localize.RemoveParking;
-
-    public Position CenterOfPark => services.ParkOptions.Value.CenterOfPark;
-    public int MapStartZoomDistanceMeters => services.ParkOptions.Value.MapStartZoomDistanceMeters;
 
     string PhotoPath => Path.Combine(fileSystem.AppDataDirectory, PhotoFileName);
 
@@ -115,6 +115,7 @@ public partial class ParkingViewModel(
             if (result.IsWithinPark)
             {
                 this.ParkLocation = result.Position!;
+                this.UserPosition = result.Position;
             }
             else
             {
@@ -135,12 +136,31 @@ public partial class ParkingViewModel(
         }
     }
 
-    public override void OnAppearing()
+    public override async void OnAppearing()
     {
         base.OnAppearing();
         ParkLocation = services.AppSettings.ParkingLocation;
         if (File.Exists(PhotoPath))
             this.ImageUri = PhotoPath;
+
+        try
+        {
+            var reading = await services.Gps.GetLastReading();
+            if (reading != null)
+                this.UserPosition = reading.Position;
+        }
+        catch (Exception ex)
+        {
+            Logger.LogDebug(ex, "No last GPS reading for the parking map");
+        }
+    }
+
+
+    [MainThread]
+    public Task Handle(GpsEvent @event, IMediatorContext context, CancellationToken cancellationToken)
+    {
+        this.UserPosition = @event.Position;
+        return Task.CompletedTask;
     }
 
 

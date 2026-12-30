@@ -101,18 +101,7 @@ public class ParkingViewModelTests
         await Assert.That(viewModel.HasParkedImage).IsTrue();
     }
 
-    [Test]
-    public async Task CenterOfPark_ShouldReturnParkOptionsPosition()
-    {
-        await Assert.That(viewModel.CenterOfPark.Latitude).IsEqualTo(33.8121);
-        await Assert.That(viewModel.CenterOfPark.Longitude).IsEqualTo(-117.9190);
-    }
 
-    [Test]
-    public async Task MapStartZoomDistanceMeters_ShouldReturnParkOptionsValue()
-    {
-        await Assert.That(viewModel.MapStartZoomDistanceMeters).IsEqualTo(500);
-    }
 
     [Test]
     public async Task OnAppearing_ShouldLoadParkingLocationFromAppSettings()

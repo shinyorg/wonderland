@@ -26,7 +26,6 @@ public static class MauiProgram
         
         builder
             .UseMauiApp<App>()
-            .UseMauiMaps()
             .UseShiny()
             .UseShinyControls(x => x.AddDefaultMauiControlFeedback())
             .UseShinyShell(x => x

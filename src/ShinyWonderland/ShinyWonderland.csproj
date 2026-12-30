@@ -70,7 +70,6 @@
 
     <ItemGroup>
         <PackageReference Include="Microsoft.Maui.Controls"/>
-        <PackageReference Include="Microsoft.Maui.Controls.Maps"/>
         <PackageReference Include="CommunityToolkit.Mvvm"/>
         <PackageReference Include="Sentry.Maui"/>
         <PackageReference Include="Shiny.Extensions.DependencyInjection"/>

@@ -24,7 +24,6 @@ env:
   DOTNET_TFM: 'net11.0'
   DOTNET_VERSION: '11.0.100'
   PACKAGE_NAME: 'org.shiny.wonderland'
-  SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
  
 jobs:
   build:

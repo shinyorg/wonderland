@@ -1,0 +1,539 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>Shiny.Glint.Client</name>
+    </assembly>
+    <members>
+        <member name="T:Shiny.Glint.Client.BreadcrumbRing">
+            <summary>
+            The last breadcrumbs, oldest dropped first: a fixed array allocated once, so adding one never allocates or grows, and
+            the lock is held for a store and two increments. Copied out only when an event is built.
+            </summary>
+        </member>
+        <member name="M:Shiny.Glint.Client.BreadcrumbRing.#ctor(System.Int32)">
+            <summary>
+            The last breadcrumbs, oldest dropped first: a fixed array allocated once, so adding one never allocates or grows, and
+            the lock is held for a store and two increments. Copied out only when an event is built.
+            </summary>
+        </member>
+        <member name="M:Shiny.Glint.Client.BreadcrumbRing.Snapshot">
+            <summary>The breadcrumbs, oldest first; null when there are none.</summary>
+        </member>
+        <member name="T:Shiny.Glint.Client.BreadcrumbLimits">
+            <summary>What one breadcrumb may carry at most, so a careless message can't make a report too big to send.</summary>
+        </member>
+        <member name="T:Shiny.Glint.Client.ConnectivityBreadcrumbMonitor">
+            <summary>
+            The network coming and going, from MAUI Essentials' <see cref="T:Microsoft.Maui.Networking.Connectivity"/>: where a head doesn't have it (Blazor
+            WebAssembly, a plain .NET app) it records nothing. Unsubscribed on disposal, as the event is the platform's, and static.
+            </summary>
+        </member>
+        <member name="T:Shiny.Glint.Client.GlintClient">
+            <summary>
+            An app's Glint client: one session per run of the app, its app and device details found on its own
+            (<see cref="T:Shiny.Glint.Client.GlintEnvironment"/>), errors and crashes, and user feedback.
+            </summary>
+            <remarks>
+            <para>
+            <b>The session is the run.</b> <see cref="M:Shiny.Glint.Client.GlintClient.Start"/> begins it at launch (a new session id every time) - on its own: the
+            host's hosted services call it (<c>AddGlint</c>), or MAUI as the app is built (<c>UseGlint</c>) - and sends its
+            context: the app, the device, the OS and the runtime. It ends at quit with <see cref="M:Shiny.Glint.Client.GlintClient.EndAsync(System.Threading.CancellationToken)"/>,
+            or if the app never says, on .NET's process exit: ok, or errored when it reported errors. A crash can't wait for the
+            network: it's written to a file as it happens, its session ended as crashed, and sent at the next <see cref="M:Shiny.Glint.Client.GlintClient.Start"/>.
+            A run killed outright never sends an end, which the server counts as abnormal.
+            </para>
+            <para>
+            Errors and crashes are sent while <see cref="P:Shiny.Glint.Client.GlintOptions.IsEnabled"/> says so, once per type and message, up to
+            <see cref="P:Shiny.Glint.Client.GlintOptions.MaxErrorsPerSession"/> a session. Feedback is sent whenever it's asked for. Nothing is ever
+            thrown at the app: a report that can't be sent is dropped.
+            </para>
+            </remarks>
+        </member>
+        <member name="F:Shiny.Glint.Client.GlintClient.running">
+            <summary>The monitors already started, so none is started twice when one's added as the client starts.</summary>
+        </member>
+        <member name="F:Shiny.Glint.Client.GlintClient.captureBreadcrumbs">
+            <summary>The server's switch (<see cref="P:Shiny.Glint.Protocol.RemoteConfig.CaptureBreadcrumbs"/>): on until it says otherwise.</summary>
+        </member>
+        <member name="F:Shiny.Glint.Client.GlintClient.configVersion">
+            <summary>The remote config version last read; 0 before the first.</summary>
+        </member>
+        <member name="M:Shiny.Glint.Client.GlintClient.AddBreadcrumb(Shiny.Glint.Protocol.Breadcrumb)">
+            <summary>
+            Adds a breadcrumb to the trail sent with the next error or crash: the oldest is dropped past
+            <see cref="P:Shiny.Glint.Client.GlintOptions.MaxBreadcrumbs"/>. <see cref="P:Shiny.Glint.Client.GlintOptions.BeforeBreadcrumb"/> sees it first and may change
+            or drop it. Cheap enough to call from anywhere, never throws, and never sends anything on its own.
+            </summary>
+        </member>
+        <member name="M:Shiny.Glint.Client.GlintClient.AddBreadcrumb(System.String,Shiny.Glint.Protocol.BreadcrumbType,System.String,System.Collections.Generic.IReadOnlyDictionary{System.String,System.String},Shiny.Glint.Protocol.EventLevel)">
+            <summary>Adds a breadcrumb: see <see cref="M:Shiny.Glint.Client.GlintClient.AddBreadcrumb(Shiny.Glint.Protocol.Breadcrumb)"/>.</summary>
+            <param name="message">What happened ("Opened order 42"): never a password, a token or what the user typed.</param>
+            <param name="type">What kind of thing it was: shown with it, and used to find its span in a trace.</param>
+            <param name="category">A finer name for it ("ui.click", "auth").</param>
+            <param name="data">A few small values that say more; copied.</param>
+            <param name="level">How serious it was.</param>
+        </member>
+        <member name="M:Shiny.Glint.Client.GlintClient.ClearBreadcrumbs">
+            <summary>Forgets the trail: after signing out, say, so the next user's errors don't carry the last one's steps.</summary>
+        </member>
+        <member name="M:Shiny.Glint.Client.GlintClient.AddBreadcrumbMonitor(Shiny.Glint.Client.IGlintBreadcrumbMonitor)">
+            <summary>
+            Adds a source of breadcrumbs, for an app that doesn't use dependency injection (with it, register it with
+            <c>AddGlintBreadcrumbMonitor&lt;T&gt;()</c>). Started now if the client has started, else with it; disposed with it.
+            </summary>
+        </member>
+        <member name="M:Shiny.Glint.Client.GlintClient.Trail">
+            <summary>The trail as it is now, oldest first, for an event; null when there's none or the server turned them off.</summary>
+        </member>
+        <member name="M:Shiny.Glint.Client.GlintClient.Bounded(Shiny.Glint.Protocol.Breadcrumb)">
+            <summary>A copy of the breadcrumb no bigger than the limits, so the app's own objects are never held or sent as they change.</summary>
+        </member>
+        <member name="M:Shiny.Glint.Client.GlintClient.ConfigSeen(System.Net.Http.HttpResponseMessage)">
+            <summary>The server answered with a config version: read the config again when it's not the one we have.</summary>
+        </member>
+        <member name="M:Shiny.Glint.Client.GlintClient.FetchConfigAsync">
+            <summary>Reads the project's remote config (one read at a time), never throwing: kept as it was when it can't be read.</summary>
+        </member>
+        <member name="F:Shiny.Glint.Client.GlintClient.sent">
+            <summary>The errors already sent this session, by type and message.</summary>
+        </member>
+        <member name="F:Shiny.Glint.Client.GlintClient.pendingContexts">
+            <summary>Contexts of earlier sessions still to send (a crashed run's), with the next batch.</summary>
+        </member>
+        <member name="F:Shiny.Glint.Client.GlintClient.tags">
+            <summary>What the app set to go with everything sent (<see cref="M:Shiny.Glint.Client.GlintClient.SetUser(Shiny.Glint.Protocol.UserInfo)"/>, <see cref="M:Shiny.Glint.Client.GlintClient.SetTag(System.String,System.String)"/>, <see cref="M:Shiny.Glint.Client.GlintClient.SetExtra(System.String,System.String)"/>, <see cref="M:Shiny.Glint.Client.GlintClient.SetScreen(System.String)"/>).</summary>
+        </member>
+        <member name="M:Shiny.Glint.Client.GlintClient.#ctor(Shiny.Glint.Client.GlintOptions,System.Collections.Generic.IEnumerable{Shiny.Glint.Client.IGlintBreadcrumbMonitor})">
+            <summary>A client with sources of breadcrumbs (<see cref="T:Shiny.Glint.Client.IGlintBreadcrumbMonitor"/>), started with it.</summary>
+        </member>
+        <member name="P:Shiny.Glint.Client.GlintClient.Options">
+            <summary>What the client was set up with: breadcrumb monitors read their switches here (<see cref="P:Shiny.Glint.Client.GlintOptions.Breadcrumbs"/>).</summary>
+        </member>
+        <member name="P:Shiny.Glint.Client.GlintClient.IsConfigured">
+            <summary>Knows where to send: feedback can go, and reports while they're enabled.</summary>
+        </member>
+        <member name="P:Shiny.Glint.Client.GlintClient.SessionId">
+            <summary>This run's session: a new one every time the app starts.</summary>
+        </member>
+        <member name="P:Shiny.Glint.Client.GlintClient.InstallId">
+            <summary>This install of the app: made on first run and kept in the data folder.</summary>
+        </member>
+        <member name="M:Shiny.Glint.Client.GlintClient.Start">
+            <summary>
+            Begins this run's session: hears crashes and unobserved task faults from now, ends the session at process exit if
+            nothing ends it before, and sends its start with the last run's crash, if there was one. Once per run.
+            </summary>
+        </member>
+        <member name="M:Shiny.Glint.Client.GlintClient.EndAsync(System.Threading.CancellationToken)">
+            <summary>Ends this run's session (at quit): ok, or errored if it reported errors. Only the first call sends.</summary>
+        </member>
+        <member name="M:Shiny.Glint.Client.GlintClient.SetUser(Shiny.Glint.Protocol.UserInfo)">
+            <summary>Who's signed in, sent with every error, crash and feedback from now on. Null when they sign out.</summary>
+        </member>
+        <member name="M:Shiny.Glint.Client.GlintClient.SetTag(System.String,System.String)">
+            <summary>A tag sent with every error, crash and feedback from now on (a plan, a feature flag); null removes it.</summary>
+        </member>
+        <member name="M:Shiny.Glint.Client.GlintClient.SetExtra(System.String,System.String)">
+            <summary>A value sent with every error, crash and feedback from now on, not filtered on; null removes it.</summary>
+        </member>
+        <member name="M:Shiny.Glint.Client.GlintClient.SetScreen(System.String)">
+            <summary>The screen the user is on, sent with every error, crash and feedback from now on; null clears it.</summary>
+        </member>
+        <member name="M:Shiny.Glint.Client.GlintClient.Merged(System.Collections.Generic.Dictionary{System.String,System.String},System.Collections.Generic.IReadOnlyDictionary{System.String,System.String})">
+            <summary>The app's values, with <paramref name="own"/> (a call's own) over them; null when there are none.</summary>
+        </member>
+        <member name="M:Shiny.Glint.Client.GlintClient.State">
+            <summary>The device's state now, with the screen the app is on.</summary>
+        </member>
+        <member name="M:Shiny.Glint.Client.GlintClient.SendFeedbackAsync(System.String,System.String,System.String,System.String,System.String,Shiny.Glint.Protocol.UserInfo,System.Collections.Generic.IReadOnlyDictionary{System.String,System.String},System.Threading.CancellationToken)">
+            <summary>
+            Sends what someone wrote, with this session's context, whether or not reports are enabled. Null when it went;
+            otherwise why not, in the server's words or the network's. Everything an error carries goes with it: the app, device,
+            OS and runtime, the device's state now (battery, power, network, memory, disk, uptime, screen) and what the app set
+            (<see cref="M:Shiny.Glint.Client.GlintClient.SetUser(Shiny.Glint.Protocol.UserInfo)"/>, <see cref="M:Shiny.Glint.Client.GlintClient.SetTag(System.String,System.String)"/>, <see cref="M:Shiny.Glint.Client.GlintClient.SetExtra(System.String,System.String)"/>); the server adds the request's headers and the
+            sender's address.
+            </summary>
+            <param name="message">What they wrote: required.</param>
+            <param name="name">Their name, if they gave it.</param>
+            <param name="email">Their email, if they gave it, for a reply.</param>
+            <param name="eventId">The error or crash it's about, when it's sent from a report.</param>
+            <param name="kind">What it is: <see cref="T:Shiny.Glint.Protocol.FeedbackKind"/>'s feedback, bug, support or feature, or the app's own. Null is feedback.</param>
+            <param name="user">Who's signed in, as the app knows them: its account id, user name. Null is <see cref="M:Shiny.Glint.Client.GlintClient.SetUser(Shiny.Glint.Protocol.UserInfo)"/>'s.</param>
+            <param name="tags">Anything else the app wants filed with it (a screen, a plan), over <see cref="M:Shiny.Glint.Client.GlintClient.SetTag(System.String,System.String)"/>'s.</param>
+            <param name="ct">Stops waiting for the server.</param>
+        </member>
+        <member name="M:Shiny.Glint.Client.GlintClient.ErrorOf(System.Net.Http.HttpResponseMessage,System.Threading.CancellationToken)">
+            <summary>The server's reason (<c>{"error": "..."}</c>), or the status when it gave none.</summary>
+        </member>
+        <member name="M:Shiny.Glint.Client.GlintClient.CaptureException(System.Exception,System.Boolean,System.String,System.String)">
+            <summary>
+            An error to report: an exception the app logged (<paramref name="logger"/> its category) or a task's fault nobody
+            awaited. Sent while reports are enabled, once per type and message, up to the session's limit.
+            </summary>
+        </member>
+        <member name="M:Shiny.Glint.Client.GlintClient.Counted(System.Exception)">
+            <summary>The error is to be sent: reports are on, it's new this session, and the session's limit isn't reached.</summary>
+        </member>
+        <member name="M:Shiny.Glint.Client.GlintClient.Crashed(System.Exception)">
+            <summary>The app is going down: the crash and the session's end are written to a file, for the next run to send.</summary>
+        </member>
+        <member name="M:Shiny.Glint.Client.GlintClient.TakeCrash">
+            <summary>The last run's crash, taken from its file (the file deleted, sent or not); null when there was none.</summary>
+        </member>
+        <member name="F:Shiny.Glint.Client.GlintClient.SdkVersion">
+            <summary>The client's version, as sent with each batch (kept here: reading it from the assembly is reflection).</summary>
+        </member>
+        <member name="M:Shiny.Glint.Client.GlintClient.SendAsync(Shiny.Glint.Protocol.TelemetryBatch,System.Boolean,System.Threading.CancellationToken)">
+            <summary>Sends a batch, never throwing. With <paramref name="withContext"/>, this session's context goes in the first batch to need it.</summary>
+        </member>
+        <member name="M:Shiny.Glint.Client.GlintClient.Context">
+            <summary>This session's context: everything the client found out about the app, the device and the runtime.</summary>
+        </member>
+        <member name="M:Shiny.Glint.Client.GlintClient.Chain(System.Exception,System.Boolean)">
+            <summary>The exception and every one inside it, outermost first, each pointing at the one it came from.</summary>
+        </member>
+        <member name="M:Shiny.Glint.Client.GlintClient.Frames(System.Exception)">
+            <summary>
+            The exception's stack, innermost call last, read from its stack trace text (<see cref="T:Shiny.Glint.Client.StackTraceText"/>): no
+            reflection, so it's the same in an app compiled ahead of time and trimmed. The app's own frames
+            (<see cref="P:Shiny.Glint.Client.GlintOptions.InAppPrefixes"/>, matched on the frame's type) are marked in-app.
+            </summary>
+        </member>
+        <member name="M:Shiny.Glint.Client.GlintClient.ReadInstallId">
+            <summary>The install's id from the data folder, made and written there on first run.</summary>
+        </member>
+        <member name="F:Shiny.Glint.Client.GlintClient.SendAt">
+            <summary>Queued past this many, a batch goes at once rather than waiting for the interval.</summary>
+        </member>
+        <member name="F:Shiny.Glint.Client.GlintClient.MaxProperties">
+            <summary>Properties and tags kept per event at most: the server keeps no more than this.</summary>
+        </member>
+        <member name="F:Shiny.Glint.Client.GlintClient.sending">
+            <summary>Set while the client posts, so its own request is never heard as a span.</summary>
+        </member>
+        <member name="P:Shiny.Glint.Client.GlintClient.Tracking">
+            <summary>
+            Usage and spans are sent now: there's somewhere to send them and the app's switch says so. Asked inside the app's
+            own StartActivity, so a switch that throws (its settings not loaded yet) is off, never the app's problem.
+            </summary>
+        </member>
+        <member name="M:Shiny.Glint.Client.GlintClient.TrackScreen(System.String,System.Collections.Generic.IReadOnlyDictionary{System.String,System.String})">
+            <summary>
+            A screen the user arrived at, for app analytics: also the screen sent with errors from now on
+            (<see cref="M:Shiny.Glint.Client.GlintClient.SetScreen(System.String)"/>). Sent while usage is enabled. The same as an activity tagged
+            <see cref="F:Shiny.Glint.Client.GlintActivity.Screen"/> on a source the client listens to.
+            </summary>
+            <param name="name">The screen's name or route: low-cardinality, never what's on it.</param>
+            <param name="properties">A few small values that say more ("source": "menu").</param>
+        </member>
+        <member name="M:Shiny.Glint.Client.GlintClient.TrackAction(System.String,System.Collections.Generic.IReadOnlyDictionary{System.String,System.String})">
+            <summary>
+            Something the user did, for app analytics. Sent while usage is enabled. The same as an activity tagged
+            <see cref="F:Shiny.Glint.Client.GlintActivity.Action"/> on a source the client listens to.
+            </summary>
+            <param name="name">The action's name ("Exported PDF"): low-cardinality, never what it was done to.</param>
+            <param name="properties">A few small values that say more ("format": "pdf").</param>
+        </member>
+        <member name="M:Shiny.Glint.Client.GlintClient.FlushAsync(System.Threading.CancellationToken)">
+            <summary>Sends what's queued now rather than at the next interval: before the app goes to sleep, say.</summary>
+        </member>
+        <member name="M:Shiny.Glint.Client.GlintClient.StartUsage">
+            <summary>Begins listening to the app's sources (if it named any) and sending what they say every interval.</summary>
+        </member>
+        <member name="M:Shiny.Glint.Client.GlintClient.Listens(System.String)">
+            <summary>The source is one the app named, exactly or by a prefix ending in <c>*</c>.</summary>
+        </member>
+        <member name="M:Shiny.Glint.Client.GlintClient.Stopped(System.Diagnostics.Activity)">
+            <summary>An activity ended: a screen or an action when it's tagged so, else a span.</summary>
+        </member>
+        <member name="M:Shiny.Glint.Client.GlintClient.Tags(System.Diagnostics.Activity)">
+            <summary>The activity's tags as text, without Glint's own; null when there are none.</summary>
+        </member>
+        <member name="M:Shiny.Glint.Client.GlintClient.TakeQueued(Shiny.Glint.Protocol.TelemetryBatch)">
+            <summary>Moves what's queued into <paramref name="batch"/>: true when there was anything.</summary>
+        </member>
+        <member name="T:Shiny.Glint.Client.GlintActivity">
+            <summary>
+            The tag that makes an activity app analytics rather than a span: an app that doesn't reference Glint writes the same
+            strings on its own <see cref="T:System.Diagnostics.ActivitySource"/>'s activities.
+            </summary>
+        </member>
+        <member name="F:Shiny.Glint.Client.GlintActivity.UsageTag">
+            <summary>The tag naming what an activity is for analytics: <see cref="F:Shiny.Glint.Client.GlintActivity.Screen"/> or <see cref="F:Shiny.Glint.Client.GlintActivity.Action"/>.</summary>
+        </member>
+        <member name="F:Shiny.Glint.Client.GlintActivity.Screen">
+            <summary>A screen, page or route the user arrived at, named by the activity's display name.</summary>
+        </member>
+        <member name="F:Shiny.Glint.Client.GlintActivity.Action">
+            <summary>Something the user did (a feature used, a button pressed), named by the activity's display name.</summary>
+        </member>
+        <member name="T:Shiny.Glint.Client.GlintEnvironment">
+            <summary>
+            What the client finds out about the app and the device on its own: MAUI's <c>AppInfo</c>, <c>DeviceInfo</c>,
+            <c>DeviceDisplay</c>, <c>Battery</c> and <c>Connectivity</c>, which each head supplies (the macOS AppKit, Windows and
+            Linux heads too), filled out with what .NET knows itself. Anything a head doesn't supply is left out rather than
+            failing the report: each is read on its own.
+            </summary>
+        </member>
+        <member name="M:Shiny.Glint.Client.GlintEnvironment.Try``1(System.Func{``0})">
+            <summary>Reads a value, or null when the head doesn't supply it (or it throws for any other reason).</summary>
+        </member>
+        <member name="P:Shiny.Glint.Client.GlintEnvironment.Platform">
+            <summary>The platform as Glint names it: ios, android, windows, macos, maccatalyst, linux, tvos.</summary>
+        </member>
+        <member name="P:Shiny.Glint.Client.GlintEnvironment.Version">
+            <summary>The app's version as it's shipped (AppInfo's). No reflection: an app wanting a prerelease tag sets <see cref="P:Shiny.Glint.Client.GlintOptions.Release"/>.</summary>
+        </member>
+        <member name="P:Shiny.Glint.Client.GlintEnvironment.DefaultEnvironment">
+            <summary>development while a debugger is attached, else production.</summary>
+        </member>
+        <member name="P:Shiny.Glint.Client.GlintEnvironment.DefaultRelease">
+            <summary>The release when the app names none: <c>{package}@{version}+{build}</c>.</summary>
+        </member>
+        <member name="M:Shiny.Glint.Client.GlintEnvironment.Now(System.String)">
+            <summary>What changes while the app runs, as it is at the moment of a report.</summary>
+        </member>
+        <member name="T:Shiny.Glint.Client.GlintHostedService">
+            <summary>
+            Starts the client on its own wherever the app's host runs hosted services (Blazor WebAssembly, ASP.NET Core, a worker),
+            and ends its session when the host stops. MAUI doesn't run them: <c>UseGlint</c> starts it as the app is built.
+            </summary>
+            <remarks>
+            The client is resolved here rather than injected, inside a guard: the app's own configure (its settings) runs as it's
+            made, and one that throws must leave the app starting without Glint, never failing to start.
+            </remarks>
+        </member>
+        <member name="M:Shiny.Glint.Client.GlintHostedService.#ctor(System.IServiceProvider)">
+            <summary>
+            Starts the client on its own wherever the app's host runs hosted services (Blazor WebAssembly, ASP.NET Core, a worker),
+            and ends its session when the host stops. MAUI doesn't run them: <c>UseGlint</c> starts it as the app is built.
+            </summary>
+            <remarks>
+            The client is resolved here rather than injected, inside a guard: the app's own configure (its settings) runs as it's
+            made, and one that throws must leave the app starting without Glint, never failing to start.
+            </remarks>
+        </member>
+        <member name="T:Shiny.Glint.Client.GlintLoggerProvider">
+            <summary>
+            Errors the app logs, reported to Glint: anything at Error or Critical with an exception, with the message it was
+            logged with and its category. Everything logged at <see cref="P:Shiny.Glint.Client.GlintBreadcrumbOptions.MinimumLogLevel"/> and up is also
+            a breadcrumb, once the client has started. HttpClient's categories and
+            <see cref="P:Shiny.Glint.Client.GlintOptions.IgnoredLoggers"/> are left out.
+            </summary>
+            <remarks>
+            The client is looked up the first time an error is logged, not when logging is built: building the client reads the
+            app's settings, which mustn't be pulled in with the logger factory. Breadcrumbs never look it up: the client hands
+            itself over when it starts (<see cref="T:Shiny.Glint.Client.LogBreadcrumbMonitor"/>), so a log written while the client is being built
+            can't build it again. Nothing logged ever throws back at the app.
+            </remarks>
+        </member>
+        <member name="M:Shiny.Glint.Client.GlintLoggerProvider.#ctor(System.IServiceProvider,System.Func{Shiny.Glint.Client.GlintOptions})">
+            <summary>
+            Errors the app logs, reported to Glint: anything at Error or Critical with an exception, with the message it was
+            logged with and its category. Everything logged at <see cref="P:Shiny.Glint.Client.GlintBreadcrumbOptions.MinimumLogLevel"/> and up is also
+            a breadcrumb, once the client has started. HttpClient's categories and
+            <see cref="P:Shiny.Glint.Client.GlintOptions.IgnoredLoggers"/> are left out.
+            </summary>
+            <remarks>
+            The client is looked up the first time an error is logged, not when logging is built: building the client reads the
+            app's settings, which mustn't be pulled in with the logger factory. Breadcrumbs never look it up: the client hands
+            itself over when it starts (<see cref="T:Shiny.Glint.Client.LogBreadcrumbMonitor"/>), so a log written while the client is being built
+            can't build it again. Nothing logged ever throws back at the app.
+            </remarks>
+        </member>
+        <member name="M:Shiny.Glint.Client.GlintLoggerProvider.Attach(Shiny.Glint.Client.GlintClient,Microsoft.Extensions.Logging.LogLevel)">
+            <summary>Logs at <paramref name="level"/> and up become breadcrumbs on <paramref name="target"/>.</summary>
+        </member>
+        <member name="T:Shiny.Glint.Client.LogBreadcrumbMonitor">
+            <summary>Logs as breadcrumbs: hands the client to the logger provider when it starts, and takes it back when it goes.</summary>
+        </member>
+        <member name="M:Shiny.Glint.Client.LogBreadcrumbMonitor.#ctor(Shiny.Glint.Client.GlintLoggerProvider)">
+            <summary>Logs as breadcrumbs: hands the client to the logger provider when it starts, and takes it back when it goes.</summary>
+        </member>
+        <member name="T:Shiny.Glint.Client.GlintOptions">
+            <summary>Where a <see cref="T:Shiny.Glint.Client.GlintClient"/> sends, and what it sends.</summary>
+        </member>
+        <member name="F:Shiny.Glint.Client.GlintOptions.DefaultEndpoint">
+            <summary>Shiny Software's Glint, where reports go unless an app says otherwise.</summary>
+        </member>
+        <member name="P:Shiny.Glint.Client.GlintOptions.Endpoint">
+            <summary>The Glint server's ingest address (its public ingest host): <see cref="F:Shiny.Glint.Client.GlintOptions.DefaultEndpoint"/> unless set.</summary>
+        </member>
+        <member name="P:Shiny.Glint.Client.GlintOptions.ApiKey">
+            <summary>The project's ingest key, sent as <c>X-Glint-Key</c>. Without it, nothing is sent.</summary>
+        </member>
+        <member name="P:Shiny.Glint.Client.GlintOptions.Release">
+            <summary>
+            The release reports are filed under. Null makes one from the app: <c>{package}@{version}+{build}</c>, from
+            <c>AppInfo</c>, or the entry assembly's informational version where that says more (a prerelease tag).
+            </summary>
+        </member>
+        <member name="P:Shiny.Glint.Client.GlintOptions.Environment">
+            <summary>production, staging, development... Null is development while a debugger is attached, else production.</summary>
+        </member>
+        <member name="P:Shiny.Glint.Client.GlintOptions.DataFolder">
+            <summary>Where the install id and a crash waiting to be sent are kept. Null is the app's own data folder.</summary>
+        </member>
+        <member name="P:Shiny.Glint.Client.GlintOptions.InAppPrefixes">
+            <summary>Namespace prefixes (<c>MyApp</c>) whose stack frames are the app's own (marked in-app, for grouping): matched on the frame's type.</summary>
+        </member>
+        <member name="P:Shiny.Glint.Client.GlintOptions.IsEnabled">
+            <summary>
+            Whether errors and crashes are sent now: the app's own switch, asked each time. Feedback is always sent, because
+            it was asked to be. Null is always.
+            </summary>
+        </member>
+        <member name="P:Shiny.Glint.Client.GlintOptions.MaxErrorsPerSession">
+            <summary>Errors sent in one session at most, so a fault that repeats can't flood the server.</summary>
+        </member>
+        <member name="P:Shiny.Glint.Client.GlintOptions.IgnoredLoggers">
+            <summary>
+            Logging categories (prefixes) never reported. HttpClient's are always left out, so a report that can't be sent never
+            becomes another report.
+            </summary>
+        </member>
+        <member name="P:Shiny.Glint.Client.GlintOptions.ActivitySources">
+            <summary>
+            The <see cref="T:System.Diagnostics.ActivitySource"/>s whose activities are sent: by name, or by a prefix ending in
+            <c>*</c> (<c>MyApp.*</c>). An activity tagged <see cref="F:Shiny.Glint.Client.GlintActivity.UsageTag"/> is a screen view or an action
+            (app analytics); every other one is a span (Traces). Empty, nothing is listened to.
+            </summary>
+        </member>
+        <member name="P:Shiny.Glint.Client.GlintOptions.IsUsageEnabled">
+            <summary>
+            Whether usage (screens and actions) and spans are sent now: the app's own switch for app analytics, asked each
+            time, so turning it off stops them at once. Null follows <see cref="P:Shiny.Glint.Client.GlintOptions.IsEnabled"/>.
+            </summary>
+        </member>
+        <member name="P:Shiny.Glint.Client.GlintOptions.SendDeviceName">
+            <summary>
+            Sends the device's own name ("Sam's iPhone", a computer's name) with its model. True by default; an app whose
+            privacy policy promises less turns it off.
+            </summary>
+        </member>
+        <member name="P:Shiny.Glint.Client.GlintOptions.UsageSendInterval">
+            <summary>How often queued usage and spans are sent: they're frequent, so they go in batches, never one by one.</summary>
+        </member>
+        <member name="P:Shiny.Glint.Client.GlintOptions.MaxUsageQueued">
+            <summary>Usage events and spans kept waiting at most, the oldest dropped first, so an app offline for long can't grow without end.</summary>
+        </member>
+        <member name="P:Shiny.Glint.Client.GlintOptions.MaxBreadcrumbs">
+            <summary>
+            Breadcrumbs kept for the next error or crash, the oldest dropped first (at most 500; 0 keeps none). The trail is a
+            fixed array allocated once, so it costs the same however long the app runs.
+            </summary>
+        </member>
+        <member name="P:Shiny.Glint.Client.GlintOptions.BeforeBreadcrumb">
+            <summary>
+            Sees every breadcrumb before it's kept (a copy, the client's own): return it, changed or not, or null to drop it,
+            to take out what the app's privacy policy says mustn't leave the device. Runs on the thread that made the
+            breadcrumb (often the UI's), so it must be quick; one that throws drops the breadcrumb.
+            </summary>
+        </member>
+        <member name="P:Shiny.Glint.Client.GlintOptions.Breadcrumbs">
+            <summary>Which of the built-in breadcrumb monitors record: all of them, unless turned off here.</summary>
+        </member>
+        <member name="T:Shiny.Glint.Client.GlintHttpBreadcrumbHandler">
+            <summary>
+            HttpClient requests as breadcrumbs: method, URL without its query or fragment, status and duration. Added to every
+            client made by <c>IHttpClientFactory</c> by <c>AddGlint</c>; add it yourself to an <see cref="T:System.Net.Http.HttpClient"/>
+            you make (<c>new HttpClient(new GlintHttpBreadcrumbHandler(client) { InnerHandler = new HttpClientHandler() })</c>).
+            </summary>
+            <remarks>
+            It changes nothing about the request - no header, no activity - and only reads the response's status, never its body.
+            Requests it sees aren't recorded again by the metrics fallback (<see cref="T:Shiny.Glint.Client.HttpBreadcrumbMonitor"/>).
+            </remarks>
+        </member>
+        <member name="F:Shiny.Glint.Client.GlintHttpBreadcrumbHandler.Recording">
+            <summary>Set while a request goes through a handler, so the metrics fallback leaves it to the handler.</summary>
+        </member>
+        <member name="M:Shiny.Glint.Client.GlintHttpBreadcrumbHandler.#ctor(Shiny.Glint.Client.GlintClient)">
+            <summary>Records to <paramref name="client"/>.</summary>
+        </member>
+        <member name="M:Shiny.Glint.Client.GlintHttpBreadcrumbHandler.#ctor(System.Func{Shiny.Glint.Client.GlintClient})">
+            <summary>Records to the client <paramref name="client"/> gives when a request ends: null records nothing.</summary>
+        </member>
+        <member name="M:Shiny.Glint.Client.GlintHttpBreadcrumbHandler.Url(System.Uri)">
+            <summary>The URL without its query, fragment or credentials: they're where tokens and personal details go.</summary>
+        </member>
+        <member name="T:Shiny.Glint.Client.HttpBreadcrumbMonitor">
+            <summary>
+            HttpClient requests the handler doesn't see (an <see cref="T:System.Net.Http.HttpClient"/> the app made itself), from .NET's own
+            <c>http.client.request.duration</c> metric: method, host, status and duration, never the path. Listening to a metric
+            changes nothing about the request.
+            </summary>
+        </member>
+        <member name="P:Shiny.Glint.Client.HttpBreadcrumbMonitor.Client">
+            <summary>The client, for the handlers <c>IHttpClientFactory</c> makes: null until started, and after disposal.</summary>
+        </member>
+        <member name="T:Shiny.Glint.Client.IGlintBreadcrumbMonitor">
+            <summary>
+            A source of breadcrumbs: something the app did (a screen it went to, a button pressed, a request it made) heard as it
+            happens and added to the client's trail with <see cref="M:Shiny.Glint.Client.GlintClient.AddBreadcrumb(Shiny.Glint.Protocol.Breadcrumb)"/>.
+            Registered with <c>AddGlintBreadcrumbMonitor&lt;T&gt;()</c> (or <see cref="M:Shiny.Glint.Client.GlintClient.AddBreadcrumbMonitor(Shiny.Glint.Client.IGlintBreadcrumbMonitor)"/>), started
+            once when the client starts (on its own, at app start) and disposed with the client.
+            </summary>
+            <remarks>
+            A monitor runs inside the app, on its threads, so it must never cost the app anything it would notice: what it hears
+            is turned into a breadcrumb at once and nothing is awaited; it never throws (the client also guards
+            <see cref="M:Shiny.Glint.Client.IGlintBreadcrumbMonitor.Start(Shiny.Glint.Client.GlintClient)"/>); and it never keeps what it watches alive - it lets go of every event it subscribed to in
+            <see cref="M:System.IDisposable.Dispose"/>, and holds the app's objects weakly, if at all.
+            </remarks>
+        </member>
+        <member name="M:Shiny.Glint.Client.IGlintBreadcrumbMonitor.Start(Shiny.Glint.Client.GlintClient)">
+            <summary>Begins listening. Called once, by <see cref="M:Shiny.Glint.Client.GlintClient.Start"/>; the switches are <c>client.Options.Breadcrumbs</c>.</summary>
+        </member>
+        <member name="T:Shiny.Glint.Client.GlintBreadcrumbOptions">
+            <summary>
+            Which of the built-in breadcrumb monitors record (<see cref="P:Shiny.Glint.Client.GlintOptions.Breadcrumbs"/>). Everything is on: turn off
+            what the app doesn't want. Elements opt out one by one where the host lets them (<c>Breadcrumbs.Ignore</c> in MAUI,
+            <c>data-glint-ignore</c> in Blazor).
+            </summary>
+        </member>
+        <member name="P:Shiny.Glint.Client.GlintBreadcrumbOptions.MinimumLogLevel">
+            <summary>Logs at this level and up become breadcrumbs (errors with an exception are reported as well). <see cref="F:Microsoft.Extensions.Logging.LogLevel.None"/> turns it off.</summary>
+        </member>
+        <member name="P:Shiny.Glint.Client.GlintBreadcrumbOptions.Http">
+            <summary>HttpClient requests: method, URL without its query, status and duration.</summary>
+        </member>
+        <member name="P:Shiny.Glint.Client.GlintBreadcrumbOptions.Connectivity">
+            <summary>The network coming and going.</summary>
+        </member>
+        <member name="P:Shiny.Glint.Client.GlintBreadcrumbOptions.Navigation">
+            <summary>Pages, routes and modals the user went to.</summary>
+        </member>
+        <member name="P:Shiny.Glint.Client.GlintBreadcrumbOptions.UserActions">
+            <summary>Taps, clicks, toggles, selections and submits. Never what was typed.</summary>
+        </member>
+        <member name="P:Shiny.Glint.Client.GlintBreadcrumbOptions.Lifecycle">
+            <summary>The app or window starting, going to the background, coming back and closing.</summary>
+        </member>
+        <member name="T:Shiny.Glint.Client.StackTraceText">
+            <summary>
+            An exception's frames read from its stack trace text, without reflection: what the runtime wrote is all an app
+            compiled ahead of time (tvOS, iOS, NativeAOT, trimmed) reliably has, so the client never asks for a frame's method.
+            Reads CoreCLR's form (<c>at N.T.M(Int32 x) in /f.cs:line 42</c>) and Mono's (<c>at N.T.M (System.Int32 x) [0x0001c] in /f.cs:42</c>).
+            </summary>
+        </member>
+        <member name="M:Shiny.Glint.Client.StackTraceText.Frames(System.String,System.Func{System.String,System.Boolean})">
+            <summary>The frames, innermost call last. <paramref name="inApp"/> says whether a type is the app's own.</summary>
+        </member>
+        <member name="M:Microsoft.Extensions.DependencyInjection.GlintServiceCollectionExtensions.AddGlint(Microsoft.Extensions.DependencyInjection.IServiceCollection,System.Action{System.IServiceProvider,Shiny.Glint.Client.GlintOptions})">
+            <summary>
+            Adds Glint: the client (<see cref="T:Shiny.Glint.Client.GlintClient"/>, a singleton), errors the app logs, and breadcrumbs from logs,
+            HttpClient requests and the network - everything on unless turned off in <paramref name="configure"/>
+            (<see cref="P:Shiny.Glint.Client.GlintOptions.Breadcrumbs"/>). It starts on its own where the host runs hosted services (Blazor
+            WebAssembly, ASP.NET Core, a worker); a MAUI app calls <c>UseGlint</c> instead, which starts it as the app is built.
+            The ingest key (<see cref="P:Shiny.Glint.Client.GlintOptions.ApiKey"/>) is all it needs: without it, nothing is sent.
+            </summary>
+            <param name="services">The app's services.</param>
+            <param name="configure">Fills the options, with the app's services (its settings, for <see cref="P:Shiny.Glint.Client.GlintOptions.IsEnabled"/>).</param>
+        </member>
+        <member name="M:Microsoft.Extensions.DependencyInjection.GlintServiceCollectionExtensions.AddGlintBreadcrumbMonitor``1(Microsoft.Extensions.DependencyInjection.IServiceCollection)">
+            <summary>
+            Adds a source of breadcrumbs: one instance, started with the client and disposed with it, also resolvable as
+            itself. True when it's added now, false when it was already there.
+            </summary>
+        </member>
+    </members>
+</doc>

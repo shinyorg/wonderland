@@ -1,0 +1,531 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>Shiny.Glint.Protocol</name>
+    </assembly>
+    <members>
+        <member name="T:Shiny.Glint.Protocol.ProtocolConstants">
+            <summary>Wire protocol constants.</summary>
+        </member>
+        <member name="F:Shiny.Glint.Protocol.EventKind.Exception">
+            <summary>A handled or logged exception.</summary>
+        </member>
+        <member name="F:Shiny.Glint.Protocol.EventKind.Crash">
+            <summary>A crash (unhandled exception that terminated / will terminate the process).</summary>
+        </member>
+        <member name="F:Shiny.Glint.Protocol.EventKind.Message">
+            <summary>A message captured manually or from logging without an exception.</summary>
+        </member>
+        <member name="F:Shiny.Glint.Protocol.EventKind.Hang">
+            <summary>App hang / ANR (main thread blocked).</summary>
+        </member>
+        <member name="F:Shiny.Glint.Protocol.EventKind.HttpError">
+            <summary>Failed HTTP request (server error status codes).</summary>
+        </member>
+        <member name="F:Shiny.Glint.Protocol.SessionStatus.Errored">
+            <summary>Session ended cleanly but had handled errors.</summary>
+        </member>
+        <member name="F:Shiny.Glint.Protocol.SessionStatus.Crashed">
+            <summary>Session ended in a crash.</summary>
+        </member>
+        <member name="F:Shiny.Glint.Protocol.SessionStatus.Abnormal">
+            <summary>Session never reported an end (killed by OS, battery, force close).</summary>
+        </member>
+        <member name="T:Shiny.Glint.Protocol.TelemetryBatch">
+            <summary>
+            What a single upload contains.  The client batches everything it has stored into envelopes.
+            </summary>
+        </member>
+        <member name="P:Shiny.Glint.Protocol.TelemetryBatch.Usage">
+            <summary>Screen views and custom events - app analytics.</summary>
+        </member>
+        <member name="T:Shiny.Glint.Protocol.IngestResponse">
+            <summary>Response to an ingest call.</summary>
+        </member>
+        <member name="P:Shiny.Glint.Protocol.IngestResponse.ConfigVersion">
+            <summary>The server's current remote config version; when it differs from the client's the client re-fetches config.</summary>
+        </member>
+        <member name="P:Shiny.Glint.Protocol.IngestResponse.RetryAfterSeconds">
+            <summary>Optional seconds the client should wait before sending again (spike protection).</summary>
+        </member>
+        <member name="T:Shiny.Glint.Protocol.SessionContext">
+            <summary>
+            Static context collected once per session (device, app, assemblies...).  Events reference it by <see cref="P:Shiny.Glint.Protocol.SessionContext.SessionId"/>,
+            keeping event payloads small.
+            </summary>
+        </member>
+        <member name="P:Shiny.Glint.Protocol.AppInfo.Release">
+            <summary>Release identifier (e.g. "myapp@1.2.3+45").  Used for regressions / release health / symbol lookup.</summary>
+        </member>
+        <member name="P:Shiny.Glint.Protocol.AppInfo.Environment">
+            <summary>Environment set by the engineer: production, staging, dev...</summary>
+        </member>
+        <member name="P:Shiny.Glint.Protocol.AppInfo.InstallSource">
+            <summary>store, testflight, sideload, debug, enterprise, unknown</summary>
+        </member>
+        <member name="P:Shiny.Glint.Protocol.AppInfo.AppType">
+            <summary>server, mobile, desktop, browser, console, tv</summary>
+        </member>
+        <member name="P:Shiny.Glint.Protocol.DeviceInfo.Idiom">
+            <summary>phone, tablet, desktop, tv, watch, server, browser, unknown</summary>
+        </member>
+        <member name="P:Shiny.Glint.Protocol.OperatingSystemInfo.Platform">
+            <summary>ios, android, windows, macos, maccatalyst, linux, tvos, browser</summary>
+        </member>
+        <member name="T:Shiny.Glint.Protocol.DynamicContext">
+            <summary>Values that change during a session; snapshot at the time of each event.</summary>
+        </member>
+        <member name="P:Shiny.Glint.Protocol.DynamicContext.BatteryState">
+            <summary>charging, discharging, full, notcharging, unknown</summary>
+        </member>
+        <member name="P:Shiny.Glint.Protocol.DynamicContext.ThermalState">
+            <summary>nominal, fair, serious, critical</summary>
+        </member>
+        <member name="P:Shiny.Glint.Protocol.DynamicContext.Orientation">
+            <summary>portrait, landscape</summary>
+        </member>
+        <member name="P:Shiny.Glint.Protocol.DynamicContext.NetworkType">
+            <summary>wifi, cellular, ethernet, none, unknown</summary>
+        </member>
+        <member name="P:Shiny.Glint.Protocol.GeoLocation.Source">
+            <summary>gps, ip</summary>
+        </member>
+        <member name="P:Shiny.Glint.Protocol.UserInfo.IpAddress">
+            <summary>Filled server-side from the request (unless the client supplies it explicitly).</summary>
+        </member>
+        <member name="P:Shiny.Glint.Protocol.TelemetryEvent.Id">
+            <summary>Client generated id (guid "N" format).</summary>
+        </member>
+        <member name="P:Shiny.Glint.Protocol.TelemetryEvent.Exceptions">
+            <summary>Exception chain - outermost first, inner exceptions and aggregate children follow.</summary>
+        </member>
+        <member name="P:Shiny.Glint.Protocol.TelemetryEvent.Fingerprint">
+            <summary>Overrides server grouping when set.</summary>
+        </member>
+        <member name="P:Shiny.Glint.Protocol.ExceptionInfo.ParentIndex">
+            <summary>Index into the exception list of the parent (for inner/aggregate chains).  Null for root.</summary>
+        </member>
+        <member name="P:Shiny.Glint.Protocol.ExceptionInfo.RawStackTrace">
+            <summary>The raw ToString() of the stack, kept for when frame parsing fails (truncated).</summary>
+        </member>
+        <member name="P:Shiny.Glint.Protocol.StackFrameInfo.InApp">
+            <summary>True when the frame belongs to the app (not BCL/framework/3rd-party filtered by prefix).</summary>
+        </member>
+        <member name="P:Shiny.Glint.Protocol.StackFrameInfo.IlOffset">
+            <summary>IL offset - used with portable PDBs to resolve line numbers on the server.</summary>
+        </member>
+        <member name="P:Shiny.Glint.Protocol.StackFrameInfo.MethodToken">
+            <summary>Method metadata token.</summary>
+        </member>
+        <member name="P:Shiny.Glint.Protocol.StackFrameInfo.ModuleVersionId">
+            <summary>Module version id (MVID) of the assembly - the key for PDB lookup.</summary>
+        </member>
+        <member name="P:Shiny.Glint.Protocol.StackFrameInfo.InstructionAddress">
+            <summary>Native instruction pointer (hex) for NativeAOT frames.</summary>
+        </member>
+        <member name="P:Shiny.Glint.Protocol.StackFrameInfo.ImageBase">
+            <summary>Native image base (hex) for NativeAOT frames.</summary>
+        </member>
+        <member name="P:Shiny.Glint.Protocol.StackFrameInfo.ImageId">
+            <summary>Native image build id / UUID for NativeAOT frames.</summary>
+        </member>
+        <member name="P:Shiny.Glint.Protocol.StackFrameInfo.PreContext">
+            <summary>Source context lines (filled by the server from embedded sources).</summary>
+        </member>
+        <member name="P:Shiny.Glint.Protocol.Attachment.Data">
+            <summary>Base64 content.  Screenshots are size-capped on the client.</summary>
+        </member>
+        <member name="P:Shiny.Glint.Protocol.SessionUpdate.Init">
+            <summary>True when this is the init (start) update.</summary>
+        </member>
+        <member name="P:Shiny.Glint.Protocol.SessionUpdate.User">
+            <summary>
+            Who the app says is signed in (<c>SetUser</c>), so the server's Users page can show a name rather than an id.
+            Sent again with <see cref="P:Shiny.Glint.Protocol.SessionUpdate.Init"/> = true when the user changes mid-session.
+            </summary>
+        </member>
+        <member name="F:Shiny.Glint.Protocol.UsageKind.Screen">
+            <summary>A screen / page / route the user arrived at.  Time on screen is worked out server-side from the next one.</summary>
+        </member>
+        <member name="F:Shiny.Glint.Protocol.UsageKind.Action">
+            <summary>Something the user did - a feature used, a button pressed, a purchase.</summary>
+        </member>
+        <member name="T:Shiny.Glint.Protocol.UsageEvent">
+            <summary>One thing a user looked at or did - the unit of app analytics.  Small on purpose: these are frequent.</summary>
+        </member>
+        <member name="P:Shiny.Glint.Protocol.UsageEvent.Name">
+            <summary>Screen name or route ("ProductPage", "/orders/{id}") or the action's name ("Exported PDF").</summary>
+        </member>
+        <member name="P:Shiny.Glint.Protocol.UsageEvent.UserId">
+            <summary>The signed-in user's id when the app has called SetUser.</summary>
+        </member>
+        <member name="P:Shiny.Glint.Protocol.UsageEvent.Properties">
+            <summary>Small, low-cardinality properties ("plan": "pro", "source": "menu").</summary>
+        </member>
+        <member name="P:Shiny.Glint.Protocol.TraceSpan.Kind">
+            <summary>internal, server, client, producer, consumer</summary>
+        </member>
+        <member name="T:Shiny.Glint.Protocol.UserFeedback">
+            <summary>
+            What someone wrote from inside an app - feedback, a bug report, a support request, an idea. Stored with everything known
+            about where it came from: the session's context (the SDK sends it once per run), or <see cref="P:Shiny.Glint.Protocol.UserFeedback.Context"/> when the sender
+            gives its own, and the request it arrived on (<see cref="P:Shiny.Glint.Protocol.UserFeedback.Headers"/>, and the address in <see cref="P:Shiny.Glint.Protocol.UserFeedback.User"/>).
+            </summary>
+        </member>
+        <member name="P:Shiny.Glint.Protocol.UserFeedback.Kind">
+            <summary>What it is: <see cref="T:Shiny.Glint.Protocol.FeedbackKind"/>'s values, or the app's own. Null is <see cref="F:Shiny.Glint.Protocol.FeedbackKind.Feedback"/>.</summary>
+        </member>
+        <member name="P:Shiny.Glint.Protocol.UserFeedback.User">
+            <summary>Who sent it, as the app knows them (its account id, user name). The address is filled server-side.</summary>
+        </member>
+        <member name="P:Shiny.Glint.Protocol.UserFeedback.Context">
+            <summary>
+            The app, device and OS it was sent from, for a sender that doesn't send a session context first (an app posting to
+            the endpoint directly rather than through the SDK). When given, it's used over the session's.
+            </summary>
+        </member>
+        <member name="P:Shiny.Glint.Protocol.UserFeedback.State">
+            <summary>
+            The device's state when it was sent - battery, power, network, memory, disk, uptime - as an error carries it in
+            <see cref="P:Shiny.Glint.Protocol.TelemetryEvent.Context"/>.
+            </summary>
+        </member>
+        <member name="P:Shiny.Glint.Protocol.UserFeedback.Extra">
+            <summary>Anything else the app set to go with what it sends (<c>GlintClient.SetExtra</c>).</summary>
+        </member>
+        <member name="P:Shiny.Glint.Protocol.UserFeedback.Headers">
+            <summary>The headers of the request it arrived on, set by the server: whatever a client puts here is replaced.</summary>
+        </member>
+        <member name="T:Shiny.Glint.Protocol.FeedbackKind">
+            <summary>The kinds of <see cref="T:Shiny.Glint.Protocol.UserFeedback"/> the viewer knows. Lower case.</summary>
+        </member>
+        <member name="M:Shiny.Glint.Protocol.FeedbackKind.Normalize(System.String)">
+            <summary>The kind in lower case, at most 20 characters; <see cref="F:Shiny.Glint.Protocol.FeedbackKind.Feedback"/> when there's none.</summary>
+        </member>
+        <member name="T:Shiny.Glint.Protocol.RemoteConfig">
+            <summary>
+            Server-pushed configuration - the safety valve for apps already in the wild.
+            </summary>
+        </member>
+        <member name="P:Shiny.Glint.Protocol.RemoteConfig.Enabled">
+            <summary>Kill switch: when false the SDK captures nothing and sends nothing.</summary>
+        </member>
+        <member name="P:Shiny.Glint.Protocol.RemoteConfig.ErrorSampleRate">
+            <summary>0..1 sample rate for error events.</summary>
+        </member>
+        <member name="P:Shiny.Glint.Protocol.RemoteConfig.TraceSampleRate">
+            <summary>0..1 sample rate for traces.</summary>
+        </member>
+        <member name="P:Shiny.Glint.Protocol.RemoteConfig.IgnoredExceptionTypes">
+            <summary>Exception type names (full names) that must not be sent.</summary>
+        </member>
+        <member name="P:Shiny.Glint.Protocol.RemoteConfig.IgnoredLoggers">
+            <summary>Logger categories that must not produce events.</summary>
+        </member>
+        <member name="P:Shiny.Glint.Protocol.RemoteConfig.DisabledReleases">
+            <summary>Releases for which capture is disabled.</summary>
+        </member>
+        <member name="P:Shiny.Glint.Protocol.ProtocolJsonContext.SharedOptions">
+            <summary>Shared options instance (camelCase, enums as strings, nulls omitted).</summary>
+        </member>
+        <member name="P:Shiny.Glint.Protocol.ProtocolJsonContext.Boolean">
+            <summary>
+            Defines the source generated JSON serialization contract metadata for a given type.
+            </summary>
+        </member>
+        <member name="P:Shiny.Glint.Protocol.ProtocolJsonContext.NullableBoolean">
+            <summary>
+            Defines the source generated JSON serialization contract metadata for a given type.
+            </summary>
+        </member>
+        <member name="P:Shiny.Glint.Protocol.ProtocolJsonContext.Double">
+            <summary>
+            Defines the source generated JSON serialization contract metadata for a given type.
+            </summary>
+        </member>
+        <member name="P:Shiny.Glint.Protocol.ProtocolJsonContext.NullableDouble">
+            <summary>
+            Defines the source generated JSON serialization contract metadata for a given type.
+            </summary>
+        </member>
+        <member name="P:Shiny.Glint.Protocol.ProtocolJsonContext.AppInfo">
+            <summary>
+            Defines the source generated JSON serialization contract metadata for a given type.
+            </summary>
+        </member>
+        <member name="P:Shiny.Glint.Protocol.ProtocolJsonContext.AssemblyRef">
+            <summary>
+            Defines the source generated JSON serialization contract metadata for a given type.
+            </summary>
+        </member>
+        <member name="P:Shiny.Glint.Protocol.ProtocolJsonContext.Attachment">
+            <summary>
+            Defines the source generated JSON serialization contract metadata for a given type.
+            </summary>
+        </member>
+        <member name="P:Shiny.Glint.Protocol.ProtocolJsonContext.Breadcrumb">
+            <summary>
+            Defines the source generated JSON serialization contract metadata for a given type.
+            </summary>
+        </member>
+        <member name="P:Shiny.Glint.Protocol.ProtocolJsonContext.BreadcrumbType">
+            <summary>
+            Defines the source generated JSON serialization contract metadata for a given type.
+            </summary>
+        </member>
+        <member name="P:Shiny.Glint.Protocol.ProtocolJsonContext.BrowserInfo">
+            <summary>
+            Defines the source generated JSON serialization contract metadata for a given type.
+            </summary>
+        </member>
+        <member name="P:Shiny.Glint.Protocol.ProtocolJsonContext.DeviceInfo">
+            <summary>
+            Defines the source generated JSON serialization contract metadata for a given type.
+            </summary>
+        </member>
+        <member name="P:Shiny.Glint.Protocol.ProtocolJsonContext.DynamicContext">
+            <summary>
+            Defines the source generated JSON serialization contract metadata for a given type.
+            </summary>
+        </member>
+        <member name="P:Shiny.Glint.Protocol.ProtocolJsonContext.EventKind">
+            <summary>
+            Defines the source generated JSON serialization contract metadata for a given type.
+            </summary>
+        </member>
+        <member name="P:Shiny.Glint.Protocol.ProtocolJsonContext.EventLevel">
+            <summary>
+            Defines the source generated JSON serialization contract metadata for a given type.
+            </summary>
+        </member>
+        <member name="P:Shiny.Glint.Protocol.ProtocolJsonContext.ExceptionInfo">
+            <summary>
+            Defines the source generated JSON serialization contract metadata for a given type.
+            </summary>
+        </member>
+        <member name="P:Shiny.Glint.Protocol.ProtocolJsonContext.GeoLocation">
+            <summary>
+            Defines the source generated JSON serialization contract metadata for a given type.
+            </summary>
+        </member>
+        <member name="P:Shiny.Glint.Protocol.ProtocolJsonContext.HttpRequestInfo">
+            <summary>
+            Defines the source generated JSON serialization contract metadata for a given type.
+            </summary>
+        </member>
+        <member name="P:Shiny.Glint.Protocol.ProtocolJsonContext.IngestResponse">
+            <summary>
+            Defines the source generated JSON serialization contract metadata for a given type.
+            </summary>
+        </member>
+        <member name="P:Shiny.Glint.Protocol.ProtocolJsonContext.OperatingSystemInfo">
+            <summary>
+            Defines the source generated JSON serialization contract metadata for a given type.
+            </summary>
+        </member>
+        <member name="P:Shiny.Glint.Protocol.ProtocolJsonContext.RemoteConfig">
+            <summary>
+            Defines the source generated JSON serialization contract metadata for a given type.
+            </summary>
+        </member>
+        <member name="P:Shiny.Glint.Protocol.ProtocolJsonContext.RuntimeInfo">
+            <summary>
+            Defines the source generated JSON serialization contract metadata for a given type.
+            </summary>
+        </member>
+        <member name="P:Shiny.Glint.Protocol.ProtocolJsonContext.ServerInfo">
+            <summary>
+            Defines the source generated JSON serialization contract metadata for a given type.
+            </summary>
+        </member>
+        <member name="P:Shiny.Glint.Protocol.ProtocolJsonContext.SessionContext">
+            <summary>
+            Defines the source generated JSON serialization contract metadata for a given type.
+            </summary>
+        </member>
+        <member name="P:Shiny.Glint.Protocol.ProtocolJsonContext.SessionStatus">
+            <summary>
+            Defines the source generated JSON serialization contract metadata for a given type.
+            </summary>
+        </member>
+        <member name="P:Shiny.Glint.Protocol.ProtocolJsonContext.SessionUpdate">
+            <summary>
+            Defines the source generated JSON serialization contract metadata for a given type.
+            </summary>
+        </member>
+        <member name="P:Shiny.Glint.Protocol.ProtocolJsonContext.SpanStatus">
+            <summary>
+            Defines the source generated JSON serialization contract metadata for a given type.
+            </summary>
+        </member>
+        <member name="P:Shiny.Glint.Protocol.ProtocolJsonContext.StackFrameInfo">
+            <summary>
+            Defines the source generated JSON serialization contract metadata for a given type.
+            </summary>
+        </member>
+        <member name="P:Shiny.Glint.Protocol.ProtocolJsonContext.TelemetryBatch">
+            <summary>
+            Defines the source generated JSON serialization contract metadata for a given type.
+            </summary>
+        </member>
+        <member name="P:Shiny.Glint.Protocol.ProtocolJsonContext.TelemetryEvent">
+            <summary>
+            Defines the source generated JSON serialization contract metadata for a given type.
+            </summary>
+        </member>
+        <member name="P:Shiny.Glint.Protocol.ProtocolJsonContext.ThreadInfo">
+            <summary>
+            Defines the source generated JSON serialization contract metadata for a given type.
+            </summary>
+        </member>
+        <member name="P:Shiny.Glint.Protocol.ProtocolJsonContext.TraceSpan">
+            <summary>
+            Defines the source generated JSON serialization contract metadata for a given type.
+            </summary>
+        </member>
+        <member name="P:Shiny.Glint.Protocol.ProtocolJsonContext.UsageEvent">
+            <summary>
+            Defines the source generated JSON serialization contract metadata for a given type.
+            </summary>
+        </member>
+        <member name="P:Shiny.Glint.Protocol.ProtocolJsonContext.UsageKind">
+            <summary>
+            Defines the source generated JSON serialization contract metadata for a given type.
+            </summary>
+        </member>
+        <member name="P:Shiny.Glint.Protocol.ProtocolJsonContext.UserFeedback">
+            <summary>
+            Defines the source generated JSON serialization contract metadata for a given type.
+            </summary>
+        </member>
+        <member name="P:Shiny.Glint.Protocol.ProtocolJsonContext.UserInfo">
+            <summary>
+            Defines the source generated JSON serialization contract metadata for a given type.
+            </summary>
+        </member>
+        <member name="P:Shiny.Glint.Protocol.ProtocolJsonContext.DictionaryStringString">
+            <summary>
+            Defines the source generated JSON serialization contract metadata for a given type.
+            </summary>
+        </member>
+        <member name="P:Shiny.Glint.Protocol.ProtocolJsonContext.ListAssemblyRef">
+            <summary>
+            Defines the source generated JSON serialization contract metadata for a given type.
+            </summary>
+        </member>
+        <member name="P:Shiny.Glint.Protocol.ProtocolJsonContext.ListAttachment">
+            <summary>
+            Defines the source generated JSON serialization contract metadata for a given type.
+            </summary>
+        </member>
+        <member name="P:Shiny.Glint.Protocol.ProtocolJsonContext.ListBreadcrumb">
+            <summary>
+            Defines the source generated JSON serialization contract metadata for a given type.
+            </summary>
+        </member>
+        <member name="P:Shiny.Glint.Protocol.ProtocolJsonContext.ListExceptionInfo">
+            <summary>
+            Defines the source generated JSON serialization contract metadata for a given type.
+            </summary>
+        </member>
+        <member name="P:Shiny.Glint.Protocol.ProtocolJsonContext.ListSessionContext">
+            <summary>
+            Defines the source generated JSON serialization contract metadata for a given type.
+            </summary>
+        </member>
+        <member name="P:Shiny.Glint.Protocol.ProtocolJsonContext.ListSessionUpdate">
+            <summary>
+            Defines the source generated JSON serialization contract metadata for a given type.
+            </summary>
+        </member>
+        <member name="P:Shiny.Glint.Protocol.ProtocolJsonContext.ListStackFrameInfo">
+            <summary>
+            Defines the source generated JSON serialization contract metadata for a given type.
+            </summary>
+        </member>
+        <member name="P:Shiny.Glint.Protocol.ProtocolJsonContext.ListTelemetryEvent">
+            <summary>
+            Defines the source generated JSON serialization contract metadata for a given type.
+            </summary>
+        </member>
+        <member name="P:Shiny.Glint.Protocol.ProtocolJsonContext.ListThreadInfo">
+            <summary>
+            Defines the source generated JSON serialization contract metadata for a given type.
+            </summary>
+        </member>
+        <member name="P:Shiny.Glint.Protocol.ProtocolJsonContext.ListTraceSpan">
+            <summary>
+            Defines the source generated JSON serialization contract metadata for a given type.
+            </summary>
+        </member>
+        <member name="P:Shiny.Glint.Protocol.ProtocolJsonContext.ListUsageEvent">
+            <summary>
+            Defines the source generated JSON serialization contract metadata for a given type.
+            </summary>
+        </member>
+        <member name="P:Shiny.Glint.Protocol.ProtocolJsonContext.ListUserFeedback">
+            <summary>
+            Defines the source generated JSON serialization contract metadata for a given type.
+            </summary>
+        </member>
+        <member name="P:Shiny.Glint.Protocol.ProtocolJsonContext.ListString">
+            <summary>
+            Defines the source generated JSON serialization contract metadata for a given type.
+            </summary>
+        </member>
+        <member name="P:Shiny.Glint.Protocol.ProtocolJsonContext.DateTimeOffset">
+            <summary>
+            Defines the source generated JSON serialization contract metadata for a given type.
+            </summary>
+        </member>
+        <member name="P:Shiny.Glint.Protocol.ProtocolJsonContext.NullableDateTimeOffset">
+            <summary>
+            Defines the source generated JSON serialization contract metadata for a given type.
+            </summary>
+        </member>
+        <member name="P:Shiny.Glint.Protocol.ProtocolJsonContext.Int32">
+            <summary>
+            Defines the source generated JSON serialization contract metadata for a given type.
+            </summary>
+        </member>
+        <member name="P:Shiny.Glint.Protocol.ProtocolJsonContext.NullableInt32">
+            <summary>
+            Defines the source generated JSON serialization contract metadata for a given type.
+            </summary>
+        </member>
+        <member name="P:Shiny.Glint.Protocol.ProtocolJsonContext.Int64">
+            <summary>
+            Defines the source generated JSON serialization contract metadata for a given type.
+            </summary>
+        </member>
+        <member name="P:Shiny.Glint.Protocol.ProtocolJsonContext.NullableInt64">
+            <summary>
+            Defines the source generated JSON serialization contract metadata for a given type.
+            </summary>
+        </member>
+        <member name="P:Shiny.Glint.Protocol.ProtocolJsonContext.String">
+            <summary>
+            Defines the source generated JSON serialization contract metadata for a given type.
+            </summary>
+        </member>
+        <member name="P:Shiny.Glint.Protocol.ProtocolJsonContext.Default">
+            <summary>
+            The default <see cref="T:System.Text.Json.Serialization.JsonSerializerContext"/> associated with a default <see cref="T:System.Text.Json.JsonSerializerOptions"/> instance.
+            </summary>
+        </member>
+        <member name="P:Shiny.Glint.Protocol.ProtocolJsonContext.GeneratedSerializerOptions">
+            <summary>
+            The source-generated options associated with this context.
+            </summary>
+        </member>
+        <member name="M:Shiny.Glint.Protocol.ProtocolJsonContext.#ctor">
+            <inheritdoc/>
+        </member>
+        <member name="M:Shiny.Glint.Protocol.ProtocolJsonContext.#ctor(System.Text.Json.JsonSerializerOptions)">
+            <inheritdoc/>
+        </member>
+        <member name="M:Shiny.Glint.Protocol.ProtocolJsonContext.GetTypeInfo(System.Type)">
+            <inheritdoc/>
+        </member>
+    </members>
+</doc>

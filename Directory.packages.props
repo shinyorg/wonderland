@@ -9,7 +9,8 @@
         <PackageVersion Include="Microsoft.Extensions.Logging.Debug" Version="11.0.1"/>
         <PackageVersion Include="Microsoft.Maui.Controls" Version="$(MauiVersion)"/>
         <PackageVersion Include="CommunityToolkit.Mvvm" Version="8.4.2"/>
-        <PackageVersion Include="Sentry.Maui" Version="7.1.1"/>
+        <PackageVersion Include="Microsoft.Extensions.Http" Version="11.0.1"/>
+        <PackageVersion Include="Microsoft.Extensions.Diagnostics" Version="11.0.1"/>
     </ItemGroup>
     <ItemGroup>
         <PackageVersion Include="Shiny.Hosting.Maui" Version="7.4.0"/>
@@ -26,7 +27,6 @@
         <PackageVersion Include="Shiny.Maui.Shell" Version="8.0.1"/>
         <PackageVersion Include="Shiny.Maui.Shell.ShinyDialogs" Version="8.0.1"/>
         <PackageVersion Include="Shiny.Mediator.Maui" Version="7.0.0"/>
-        <PackageVersion Include="Shiny.Mediator.Sentry" Version="7.0.0"/>
         <PackageVersion Include="Shiny.Mediator.AppFunctions" Version="7.0.0"/>
         <PackageVersion Include="Shiny.DocumentDb.Sqlite" Version="15.3.0"/>
         <!-- transitive pin: pulls SQLitePCLRaw 3.x (fixes GHSA-2m69-gcr7-jv3q in 2.1.11) -->

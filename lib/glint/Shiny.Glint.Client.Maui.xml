@@ -1,0 +1,69 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>Shiny.Glint.Client.Maui</name>
+    </assembly>
+    <members>
+        <member name="T:Shiny.Glint.Client.Maui.Breadcrumbs">
+            <summary>
+            Per element breadcrumb settings, for XAML (<c>xmlns:glint="http://shiny.net/glint"</c>). Every element records unless
+            told otherwise: <c>glint:Breadcrumbs.Ignore="True"</c> on an element leaves it out, on a page or a layout everything
+            in it, and <c>False</c> further in brings an element back. <c>glint:Breadcrumbs.Name="Save order"</c> names an
+            element in its breadcrumbs, over its <c>AutomationId</c>, its <c>x:Name</c> and its text.
+            </summary>
+        </member>
+        <member name="M:Shiny.Glint.Client.Maui.Breadcrumbs.Ignored(Microsoft.Maui.Controls.Element)">
+            <summary>The element, or the nearest element around it that says, opts out.</summary>
+        </member>
+        <member name="T:Shiny.Glint.Client.Maui.GlintMauiInitializer">
+            <summary>
+            Starts the client as the MAUI app is built (MAUI doesn't run hosted services): before the first window, so the trail
+            begins with the app and the last run's crash goes at once. Start waits on nothing and never throws.
+            </summary>
+        </member>
+        <member name="T:Shiny.Glint.Client.Maui.MauiBreadcrumbMonitor">
+            <summary>
+            MAUI's breadcrumbs: every window the app opens (<see cref="M:Shiny.Glint.Client.Maui.MauiBreadcrumbMonitor.Attach(Microsoft.Maui.Controls.Window)"/>, from the window handler), every element in it
+            as it's added, and each element's events - what was tapped, toggled, picked or submitted, the pages, Shell routes and
+            modals navigated to, and the window's lifecycle. Never what's typed, and never a label's text.
+            </summary>
+            <remarks>
+            Kept cheap and safe on the UI thread: an element added costs a type test, an event one small object, and nothing is
+            awaited or thrown. Elements hold the monitor (through the handlers they were given), never the other way round:
+            windows are kept weakly, every handler comes off when its element leaves the tree, and all of them on disposal.
+            </remarks>
+        </member>
+        <member name="F:Shiny.Glint.Client.Maui.MauiBreadcrumbMonitor.options">
+            <summary>The client's switches, from when it starts; all on until then.</summary>
+        </member>
+        <member name="M:Shiny.Glint.Client.Maui.MauiBreadcrumbMonitor.HookWindows">
+            <summary>
+            Listens to every window as its handler connects. The mapper is MAUI's and static, so it's appended once per process;
+            it holds nothing, and finds the monitor through the window's own services.
+            </summary>
+        </member>
+        <member name="M:Shiny.Glint.Client.Maui.MauiBreadcrumbMonitor.Attach(Microsoft.Maui.Controls.Window)">
+            <summary>Listens to the window and everything in it, once.</summary>
+        </member>
+        <member name="M:Shiny.Glint.Client.Maui.MauiBreadcrumbMonitor.BindTree(Microsoft.Maui.Controls.Element,System.Boolean)">
+            <summary>A window's first tree, walked once when it's attached: the same logical tree DescendantAdded reports from then on.</summary>
+        </member>
+        <member name="M:Shiny.Glint.Client.Maui.MauiBreadcrumbMonitor.Label(Microsoft.Maui.Controls.Element)">
+            <summary>What the element is called: its breadcrumb name, automation id, x:Name, or a control's own label.</summary>
+        </member>
+        <member name="M:Shiny.Glint.Client.Maui.MauiBreadcrumbMonitor.Route(System.Uri)">
+            <summary>A Shell route without its query: that's where ids and personal details go.</summary>
+        </member>
+        <member name="M:Microsoft.Extensions.DependencyInjection.GlintMauiExtensions.UseGlint(Microsoft.Maui.Hosting.MauiAppBuilder,System.Action{System.IServiceProvider,Shiny.Glint.Client.GlintOptions})">
+            <summary>
+            Adds Glint to a MAUI app, started on its own as the app is built: the run's session, errors and crashes, and every
+            breadcrumb - pages, Shell routes and modals navigated to; taps, clicks, toggles, selections and submits on every
+            element (opt one out with <c>glint:Breadcrumbs.Ignore</c>); the window's lifecycle; logs, HttpClient requests and
+            the network. Everything is on: turn off what isn't wanted in <c>o.Breadcrumbs</c>. The ingest key
+            (<see cref="P:Shiny.Glint.Client.GlintOptions.ApiKey"/>) is all it needs.
+            </summary>
+            <param name="builder">The app's builder.</param>
+            <param name="configure">Fills the options, with the app's services.</param>
+        </member>
+    </members>
+</doc>

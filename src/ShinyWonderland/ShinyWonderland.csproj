@@ -25,17 +25,6 @@
         <UseMaui>false</UseMaui>
     </PropertyGroup>
 
-    <PropertyGroup Condition="'$(CI)' == 'true' AND '$(Configuration)' == 'Release'">
-        <SentryOrg>shiny-software</SentryOrg>
-        <SentryProject>wonderland</SentryProject>
-
-        <SentryCreateRelease>false</SentryCreateRelease>
-        <SentrySetCommits>false</SentrySetCommits>
-        <SentryUploadSymbols>true</SentryUploadSymbols>
-        <SentryUploadSources>true</SentryUploadSources>
-        <SentryUploadAndroidProguardMapping>true</SentryUploadAndroidProguardMapping>
-    </PropertyGroup>
-
     <PropertyGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">
         <DefineConstants>$(DefineConstants);PLATFORM</DefineConstants>
         <SupportedOSPlatformVersion>26.0</SupportedOSPlatformVersion>
@@ -71,14 +60,13 @@
     <ItemGroup>
         <PackageReference Include="Microsoft.Maui.Controls"/>
         <PackageReference Include="CommunityToolkit.Mvvm"/>
-        <PackageReference Include="Sentry.Maui"/>
+        <PackageReference Include="Microsoft.Extensions.Diagnostics"/>
         <PackageReference Include="Shiny.Extensions.DependencyInjection"/>
         <PackageReference Include="Shiny.Extensions.Reactive"/>
         <PackageReference Include="Shiny.Maui.Shell"/>
         <PackageReference Include="Shiny.Maui.Shell.ShinyDialogs"/>
         <PackageReference Include="Shiny.Maui.Controls"/>
         <PackageReference Include="Shiny.Mediator.Maui"/>
-        <PackageReference Include="Shiny.Mediator.Sentry"/>
         <PackageReference Include="Shiny.Locations"/>
         <PackageReference Include="Shiny.Jobs"/>
         <PackageReference Include="Shiny.Notifications"/>
@@ -89,6 +77,12 @@
 
     <ItemGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) != ''">
         <PackageReference Include="Shiny.Extensions.Configuration"/>
+        <PackageReference Include="Microsoft.Extensions.Http"/>
+
+        <!-- crash, error and usage reporting to Glint (bizsites) - not on NuGet yet, see lib/glint/README.md -->
+        <Reference Include="Shiny.Glint.Client" HintPath="$(MSBuildThisFileDirectory)../../lib/glint/Shiny.Glint.Client.dll"/>
+        <Reference Include="Shiny.Glint.Client.Maui" HintPath="$(MSBuildThisFileDirectory)../../lib/glint/Shiny.Glint.Client.Maui.dll"/>
+        <Reference Include="Shiny.Glint.Protocol" HintPath="$(MSBuildThisFileDirectory)../../lib/glint/Shiny.Glint.Protocol.dll"/>
     </ItemGroup>
 
     <ItemGroup Condition="'$(Configuration)' == 'Debug'">

@@ -2,6 +2,7 @@
 using Microsoft.Extensions.Configuration;
 using Shiny.Jobs;
 using ShinyWonderland.Delegates;
+using ShinyWonderland.Infrastructure;
 #if DEBUG
 using Microsoft.Maui.DevFlow.Agent;
 #endif
@@ -38,12 +39,17 @@ public static class MauiProgram
                     .AddGeneratedOpenApiClient()
                     .AddMauiPersistentCache()
                     .AddConnectivityBroadcaster()
-                    .UseSentry(),
+                    .UseDiagnostics(),
                 false
             )
-#if RELEASE
-            // .UseSentry(x => x.Dsn = builder.Configuration["SentryDsn"]!)
-#endif
+            // crashes, errors and the breadcrumbs that led to them go to Glint (bizsites) - nothing is sent without the key
+            .UseGlint((_, o) =>
+            {
+                o.ApiKey = GetGlintKey(builder.Configuration);
+                o.InAppPrefixes.Add("ShinyWonderland");
+                // the mediator's spans, named and tagged by UseDiagnostics - Glint samples them by the project's trace rate
+                o.ActivitySources.Add(MediatorInstrumentation.MeterName);
+            })
             .ConfigureFonts(fonts =>
             {
                 fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
@@ -80,6 +86,14 @@ public static class MauiProgram
         var app = builder.Build();
         
         return app;
+    }
+
+
+    // CI swaps the ${GLINTINGESTKEY} token in appsettings.json for the project's ingest key - a local build keeps the token, so it reports nothing
+    static string? GetGlintKey(IConfiguration configuration)
+    {
+        var key = configuration["GlintIngestKey"];
+        return String.IsNullOrWhiteSpace(key) || key.StartsWith("${") ? null : key;
     }
 }
 #endif

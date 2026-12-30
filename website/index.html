@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shiny Wonderland: live wait times and a park map in your pocket</title>
+<meta name="description" content="An unofficial, open-source companion app for Canada's Wonderland. Live ride wait times, a playful zoomable park map, parking finder, meal-pass timers, smart alerts and Siri & Gemini actions.">
+<meta name="theme-color" content="#6C3AE0">
+<meta property="og:title" content="Shiny Wonderland">
+<meta property="og:description" content="Live ride wait times, a playful park map, parking finder and smart alerts. Free and open source.">
+<meta property="og:image" content="img/icon.png">
+<link rel="icon" href="img/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --purple: #6C3AE0;
+    --purple-deep: #3B1A8F;
+    --ink: #1D1340;
+    --muted: #5E5684;
+    --pink: #F0498F;
+    --yellow: #FFD34E;
+    --green: #22A447;
+    --amber: #F09A00;
+    --red: #E2373F;
+    --sky: #45BFEA;
+    --paper: #FBF8FF;
+    --card: #FFFFFF;
+    --line: #E8E1F7;
+    --radius: 22px;
+    --shadow: 0 18px 50px -18px rgba(59, 26, 143, .35);
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+    color: var(--ink);
+    background: var(--paper);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3 { font-family: Fredoka, Inter, sans-serif; line-height: 1.1; margin: 0; letter-spacing: -.01em; }
+  a { color: inherit; }
+  img { max-width: 100%; display: block; }
+  .wrap { width: min(1160px, 100% - 48px); margin: 0 auto; }
+
+  /* ---------- nav ---------- */
+  nav {
+    position: sticky; top: 0; z-index: 50;
+    backdrop-filter: saturate(1.4) blur(14px);
+    -webkit-backdrop-filter: saturate(1.4) blur(14px);
+    background: rgba(251, 248, 255, .78);
+    border-bottom: 1px solid rgba(232, 225, 247, .7);
+  }
+  nav .wrap { display: flex; align-items: center; gap: 28px; height: 68px; }
+  .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; font-family: Fredoka, sans-serif; font-weight: 600; font-size: 20px; }
+  .brand img { width: 36px; height: 36px; border-radius: 10px; box-shadow: 0 4px 12px -4px rgba(108,58,224,.6); }
+  nav .links { display: flex; gap: 24px; margin-left: auto; font-weight: 500; font-size: 15px; }
+  nav .links a { text-decoration: none; color: var(--muted); transition: color .2s; }
+  nav .links a:hover { color: var(--purple); }
+  .btn {
+    display: inline-flex; align-items: center; gap: 10px;
+    padding: 14px 24px; border-radius: 999px; border: 0;
+    font: 600 16px Inter, sans-serif; text-decoration: none; cursor: pointer;
+    transition: transform .2s, box-shadow .2s, background .2s;
+  }
+  .btn:hover { transform: translateY(-2px); }
+  .btn svg { width: 20px; height: 20px; }
+  .btn-light { background: #fff; color: var(--purple-deep); box-shadow: 0 10px 30px -10px rgba(0,0,0,.35); }
+  .btn-ghost { background: rgba(255,255,255,.14); color: #fff; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.45); }
+  .btn-ghost:hover { background: rgba(255,255,255,.22); }
+  .btn-primary { background: var(--purple); color: #fff; box-shadow: 0 12px 30px -12px rgba(108,58,224,.8); }
+  .btn-small { padding: 9px 18px; font-size: 14px; }
+
+  /* ---------- hero ---------- */
+  .hero {
+    position: relative; overflow: hidden; color: #fff;
+    background:
+      radial-gradient(900px 500px at 15% 10%, rgba(255,255,255,.18), transparent 60%),
+      radial-gradient(700px 600px at 95% 90%, rgba(240,73,143,.9), transparent 60%),
+      linear-gradient(135deg, #4B22C4 0%, #7A3BEA 55%, #C2479F 100%);
+    padding: 90px 0 0;
+  }
+  .hero .wrap { display: grid; grid-template-columns: 1.1fr .9fr; gap: 40px; align-items: center; position: relative; z-index: 2; }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.3);
+    padding: 6px 14px; border-radius: 999px; font-size: 14px; font-weight: 500;
+  }
+  .eyebrow .dot { width: 8px; height: 8px; border-radius: 50%; background: #7CF29A; box-shadow: 0 0 0 4px rgba(124,242,154,.25); animation: pulse 2s infinite; }
+  @keyframes pulse { 50% { box-shadow: 0 0 0 8px rgba(124,242,154,0); } }
+  .hero h1 { font-size: clamp(42px, 5.4vw, 68px); font-weight: 700; margin: 22px 0 20px; }
+  .hero h1 .hl { color: var(--yellow); position: relative; white-space: nowrap; }
+  .hero h1 .hl svg { position: absolute; left: 0; bottom: -10px; width: 100%; height: 16px; }
+  .hero p.lead { font-size: 20px; max-width: 540px; color: rgba(255,255,255,.88); margin: 0 0 34px; }
+  .cta-row { display: flex; gap: 14px; flex-wrap: wrap; }
+  .hero-note { margin-top: 22px; font-size: 14px; color: rgba(255,255,255,.7); }
+
+  .phone-stage { position: relative; height: 620px; }
+  .phone {
+    position: absolute; width: 280px; border-radius: 44px; padding: 10px;
+    background: #120A2E; box-shadow: 0 40px 80px -30px rgba(10,0,40,.7), inset 0 0 0 2px #3a2d6b;
+  }
+  .phone img { border-radius: 35px; width: 100%; aspect-ratio: 402 / 874; object-fit: cover; object-position: top; }
+  .phone.main { left: 50%; top: 10px; transform: translateX(-20%) rotate(4deg); z-index: 2; }
+  .phone.back { left: 50%; top: 70px; transform: translateX(-88%) rotate(-7deg) scale(.84); opacity: .95; }
+  .chip {
+    position: absolute; z-index: 3; display: flex; align-items: center; gap: 12px;
+    background: #fff; color: var(--ink); border-radius: 18px; padding: 12px 16px;
+    box-shadow: var(--shadow); font-size: 14px; font-weight: 600; white-space: nowrap;
+    animation: float 6s ease-in-out infinite;
+  }
+  .chip small { display: block; font-weight: 500; color: var(--muted); font-size: 12px; }
+  .chip .badge { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-family: Fredoka, sans-serif; font-size: 16px; font-weight: 700; }
+  .chip.c1 { top: 60px; right: -10px; }
+  .chip.c2 { bottom: 120px; left: 0; animation-delay: -3s; }
+  @keyframes float { 50% { transform: translateY(-12px); } }
+
+  /* ---------- coasters ---------- */
+  .sky { position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
+  .star {
+    position: absolute; width: var(--size); height: var(--size); background: #fff; opacity: 0;
+    clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%);
+    animation: twinkle 3s ease-in-out infinite;
+  }
+  @keyframes twinkle { 0%, 100% { opacity: .1; transform: scale(.5) rotate(0); } 50% { opacity: .9; transform: scale(1) rotate(45deg); } }
+  .cloud { position: absolute; left: 0; width: 220px; opacity: .14; animation: drift linear infinite; }
+  .cloud.c1 { top: 7%; animation-duration: 95s; animation-delay: -25s; }
+  .cloud.c2 { top: 28%; width: 150px; animation-duration: 125s; animation-delay: -80s; }
+  .cloud.c3 { top: 50%; width: 270px; opacity: .08; animation-duration: 150s; animation-delay: -110s; }
+  @keyframes drift { from { transform: translateX(-320px); } to { transform: translateX(calc(100vw + 320px)); } }
+
+  .hero-coaster { display: block; position: relative; z-index: 2; width: 100%; height: max(200px, 25vw); margin-top: -8px; }
+  .hero-coaster .ride-line { fill: none; stroke: rgba(30, 10, 80, .35); stroke-width: 15; }
+  .hero-coaster .ties { fill: none; stroke: rgba(255, 255, 255, .6); stroke-width: 12; stroke-dasharray: 3 8; }
+  .hero-coaster .rail { fill: none; stroke: #FFD34E; stroke-width: 4.5; }
+  .hero-coaster .supports { fill: none; stroke: rgba(255, 255, 255, .32); stroke-width: 1.6; }
+  .hero-coaster .wheel { opacity: .5; }
+
+  .ride-strip svg { display: block; width: 100%; height: max(130px, 13.2vw); }
+  .ride-strip .ride-line { fill: none; stroke: rgba(108, 58, 224, .1); stroke-width: 15; }
+  .ride-strip .ties { fill: none; stroke: #C9B8F2; stroke-width: 12; stroke-dasharray: 3 8; }
+  .ride-strip .rail { fill: none; stroke: var(--purple); stroke-width: 4.5; }
+  .ride-strip .supports { fill: none; stroke: #DCD0F7; stroke-width: 1.6; }
+  .ride-strip.on-dark .supports { stroke: #DCD0F7; }
+
+  .orbit { position: relative; width: 250px; height: 250px; margin: -20px auto 10px; display: grid; place-items: center; }
+  .orbit svg { position: absolute; inset: 0; overflow: visible; }
+  .orbit .mark { margin: 0 !important; }
+  .o-ties { fill: none; stroke: rgba(255, 255, 255, .45); stroke-width: 12; stroke-dasharray: 3 8; }
+  .o-rail { fill: none; stroke: #FFD34E; stroke-width: 4; }
+  .orbit-spin { transform-origin: 125px 125px; transform-box: view-box; animation: spin 4.5s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .feature:hover .ico { animation: wiggle .6s ease; }
+  @keyframes wiggle { 25% { transform: rotate(-10deg) scale(1.08); } 60% { transform: rotate(8deg) scale(1.08); } }
+
+  /* ---------- stats ---------- */
+  .stats { margin-top: -44px; position: relative; z-index: 5; }
+  .stats .wrap {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    background: #fff; border-radius: var(--radius); box-shadow: var(--shadow);
+    border: 1px solid var(--line);
+  }
+  .stat { padding: 26px 28px; border-right: 1px solid var(--line); }
+  .stat:last-child { border-right: 0; }
+  .stat b { display: block; font-family: Fredoka, sans-serif; font-size: 30px; font-weight: 700; color: var(--purple); line-height: 1.1; }
+  .stat span { color: var(--muted); font-size: 15px; }
+
+  /* ---------- sections ---------- */
+  section { padding: 110px 0; }
+  .section-head { text-align: center; max-width: 680px; margin: 0 auto 60px; }
+  .kicker { color: var(--purple); font-weight: 600; font-size: 14px; letter-spacing: .12em; text-transform: uppercase; }
+  .section-head h2 { font-size: clamp(34px, 4.4vw, 52px); margin: 12px 0 16px; }
+  .section-head p { color: var(--muted); font-size: 18px; margin: 0; }
+
+  .features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+  .feature {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 30px; transition: transform .25s, box-shadow .25s;
+  }
+  .feature:hover { transform: translateY(-6px); box-shadow: var(--shadow); }
+  .feature .ico { width: 54px; height: 54px; border-radius: 16px; display: grid; place-items: center; margin-bottom: 20px; }
+  .feature .ico svg { width: 28px; height: 28px; }
+  .feature h3 { font-size: 22px; margin-bottom: 10px; font-weight: 600; }
+  .feature p { color: var(--muted); margin: 0; font-size: 15.5px; }
+  .i-purple { background: #EFE8FF; color: var(--purple); }
+  .i-pink { background: #FFE6F0; color: #D62F75; }
+  .i-green { background: #E2F6E7; color: var(--green); }
+  .i-amber { background: #FFF1D6; color: #C77800; }
+  .i-sky { background: #E0F4FC; color: #1A8DB8; }
+  .i-red { background: #FFE3E4; color: var(--red); }
+
+  /* ---------- map spotlight ---------- */
+  .map-section {
+    background: linear-gradient(160deg, #1B0F45 0%, #2A1468 60%, #3B1A8F 100%);
+    color: #fff; position: relative; overflow: hidden;
+  }
+  .map-section::before {
+    content: ""; position: absolute; inset: 0; opacity: .5;
+    background-image: radial-gradient(rgba(255,255,255,.12) 1px, transparent 1px);
+    background-size: 26px 26px;
+  }
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 70px; align-items: center; position: relative; }
+  .split h2 { font-size: clamp(34px, 4.2vw, 50px); margin: 12px 0 20px; }
+  .map-section .kicker { color: var(--yellow); }
+  .map-section p { color: rgba(255,255,255,.78); font-size: 18px; }
+  .zoom-steps { list-style: none; padding: 0; margin: 30px 0 0; display: grid; gap: 14px; }
+  .zoom-steps li {
+    display: grid; grid-template-columns: 46px 1fr; gap: 16px; align-items: start;
+    background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1);
+    padding: 16px 18px; border-radius: 18px;
+  }
+  .zoom-steps .z { width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; font-family: Fredoka, sans-serif; font-weight: 700; font-size: 18px; color: var(--ink); }
+  .zoom-steps b { display: block; font-size: 16px; }
+  .zoom-steps span { color: rgba(255,255,255,.7); font-size: 14.5px; }
+  .map-phones { position: relative; height: 640px; }
+  .map-phones .phone { width: 290px; }
+  .map-phones .p1 { left: 0; top: 40px; transform: rotate(-5deg); }
+  .map-phones .p2 { right: 0; top: 0; transform: rotate(4deg); z-index: 2; }
+  .legend {
+    position: absolute; z-index: 3; left: 50%; bottom: 10px; transform: translateX(-50%);
+    display: flex; gap: 16px; background: #fff; color: var(--ink); padding: 12px 20px;
+    border-radius: 999px; box-shadow: var(--shadow); font-size: 14px; font-weight: 600; white-space: nowrap;
+  }
+  .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
+
+  /* ---------- assistant ---------- */
+  .assistant .split { gap: 80px; }
+  .assistant h2 { color: var(--ink); }
+  .assistant p { color: var(--muted); font-size: 18px; }
+  .convo { display: grid; gap: 16px; }
+  .bubble { max-width: 82%; padding: 16px 20px; border-radius: 24px; font-size: 16px; box-shadow: 0 8px 24px -14px rgba(29,19,64,.35); }
+  .bubble.you { justify-self: end; background: var(--purple); color: #fff; border-bottom-right-radius: 6px; }
+  .bubble.app { background: #fff; border: 1px solid var(--line); border-bottom-left-radius: 6px; }
+  .bubble.app small { display: block; color: var(--muted); font-size: 12.5px; font-weight: 600; margin-bottom: 4px; text-transform: uppercase; letter-spacing: .08em; }
+  .phrases { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
+  .phrases span { background: #fff; border: 1px solid var(--line); padding: 8px 14px; border-radius: 999px; font-size: 14px; color: var(--muted); }
+  .phrases span::before { content: "“"; color: var(--purple); font-weight: 700; }
+  .phrases span::after { content: "”"; color: var(--purple); font-weight: 700; }
+
+  /* ---------- gallery ---------- */
+  .gallery-section { background: linear-gradient(180deg, var(--paper), #F1EAFF); }
+  .gallery { display: flex; gap: 28px; justify-content: center; flex-wrap: wrap; }
+  .gallery figure { margin: 0; text-align: center; }
+  .gallery .phone { position: relative; width: 230px; border-radius: 38px; padding: 8px; transition: transform .3s; }
+  .gallery .phone img { border-radius: 30px; }
+  .gallery figure:nth-child(odd) .phone { transform: translateY(24px); }
+  .gallery figure:hover .phone { transform: translateY(-8px); }
+  .gallery figcaption { margin-top: 40px; font-weight: 600; color: var(--muted); }
+
+  /* ---------- open source ---------- */
+  .oss .split { align-items: start; }
+  .oss h2 { color: var(--ink); }
+  .oss p { color: var(--muted); font-size: 18px; }
+  .code {
+    background: #160D38; color: #E6DEFF; border-radius: var(--radius); padding: 26px 28px;
+    font: 14px/1.7 ui-monospace, "SF Mono", Menlo, monospace; overflow-x: auto; box-shadow: var(--shadow);
+  }
+  .code .c { color: #8C80B8; }
+  .code .k { color: #FF8AB8; }
+  .code .s { color: #FFD34E; }
+  .code .t { color: #7FD8F5; }
+  .libs { display: flex; flex-wrap: wrap; gap: 10px; margin: 26px 0 30px; }
+  .libs span { background: #EFE8FF; color: var(--purple-deep); padding: 7px 14px; border-radius: 10px; font-size: 14px; font-weight: 600; }
+  .steps { counter-reset: s; list-style: none; padding: 0; margin: 30px 0 0; display: grid; gap: 12px; }
+  .steps li { counter-increment: s; display: flex; gap: 14px; align-items: center; color: var(--ink); font-weight: 500; }
+  .steps li::before {
+    content: counter(s); flex: none; width: 32px; height: 32px; border-radius: 50%;
+    display: grid; place-items: center; background: var(--yellow); font-family: Fredoka, sans-serif; font-weight: 700;
+  }
+
+  /* ---------- final cta ---------- */
+  .final {
+    margin: 0 auto 90px; text-align: center; color: #fff; border-radius: 36px;
+    padding: 80px 40px; position: relative; overflow: hidden;
+    background: radial-gradient(600px 300px at 80% 0%, rgba(240,73,143,.9), transparent 70%), linear-gradient(135deg, #4B22C4, #8A3FE8);
+  }
+  .final img.mark { width: 120px; height: 120px; margin: 0 auto 24px; border-radius: 30px; box-shadow: 0 20px 40px -14px rgba(0,0,0,.5); }
+  .final h2 { font-size: clamp(34px, 4.6vw, 54px); margin-bottom: 14px; }
+  .final p { color: rgba(255,255,255,.85); font-size: 18px; margin: 0 auto 32px; max-width: 560px; }
+  .final .cta-row { justify-content: center; }
+
+  footer { border-top: 1px solid var(--line); padding: 40px 0 50px; color: var(--muted); font-size: 14px; }
+  footer .wrap { display: grid; grid-template-columns: 1fr auto; gap: 20px; align-items: start; }
+  footer .fine { max-width: 720px; }
+  footer .fine p { margin: 6px 0; }
+  footer nav.flinks { position: static; background: none; border: 0; backdrop-filter: none; display: flex; gap: 20px; }
+  footer nav.flinks a { text-decoration: none; }
+  footer nav.flinks a:hover { color: var(--purple); }
+
+  /* ---------- reveal ---------- */
+  .reveal { opacity: 0; transform: translateY(28px); transition: opacity .8s ease, transform .8s ease; }
+  .reveal.in { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: reduce) {
+    .reveal { opacity: 1; transform: none; transition: none; }
+    .chip, .eyebrow .dot, .cloud, .star, .orbit-spin, .feature:hover .ico { animation: none; }
+    .star { opacity: .5; }
+    html { scroll-behavior: auto; }
+  }
+
+  /* ---------- responsive ---------- */
+  @media (max-width: 960px) {
+    nav .links { display: none; }
+    nav .wrap > .btn { margin-left: auto; }
+    .hero { padding: 60px 0 0; }
+    .hero .wrap, .split { grid-template-columns: 1fr; }
+    .phone-stage { height: 560px; }
+    .features { grid-template-columns: 1fr 1fr; }
+    .stats .wrap { grid-template-columns: 1fr 1fr; }
+    .stat:nth-child(2) { border-right: 0; }
+    .stat:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
+    .map-phones { height: 600px; max-width: 520px; margin: 0 auto; width: 100%; }
+    .assistant .split { gap: 50px; }
+    footer .wrap { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 600px) {
+    .features { grid-template-columns: 1fr; }
+    .phone { width: 230px; }
+    .phone-stage { height: 480px; }
+    .chip.c1 { right: 0; }
+    .map-phones .phone { width: 210px; }
+    .map-phones { height: 480px; }
+    .legend { gap: 10px; font-size: 12px; padding: 10px 14px; }
+    section { padding: 80px 0; }
+    .final { border-radius: 0; padding: 70px 24px; }
+    .brand { font-size: 17px; white-space: nowrap; }
+    .stat { padding: 20px; }
+    .stat b { font-size: 22px; }
+    .stat span { font-size: 13.5px; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a class="brand" href="#top"><img src="img/icon.png" alt="">Shiny Wonderland</a>
+    <div class="links">
+      <a href="#features">Features</a>
+      <a href="#map">Park Map</a>
+      <a href="#assistant">Siri &amp; Gemini</a>
+      <a href="#open-source">Open Source</a>
+    </div>
+    <a class="btn btn-primary btn-small" href="https://github.com/shinyorg/wonderland">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>
+      GitHub
+    </a>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="sky" aria-hidden="true">
+    <svg class="cloud c1" viewBox="0 0 200 80"><path d="M30 72a26 26 0 0 1 8-50 36 36 0 0 1 68-10 30 30 0 0 1 52 20 22 22 0 0 1 12 40z" fill="#fff"/></svg>
+    <svg class="cloud c2" viewBox="0 0 200 80"><path d="M30 72a26 26 0 0 1 8-50 36 36 0 0 1 68-10 30 30 0 0 1 52 20 22 22 0 0 1 12 40z" fill="#fff"/></svg>
+    <svg class="cloud c3" viewBox="0 0 200 80"><path d="M30 72a26 26 0 0 1 8-50 36 36 0 0 1 68-10 30 30 0 0 1 52 20 22 22 0 0 1 12 40z" fill="#fff"/></svg>
+  </div>
+  <div class="wrap">
+    <div>
+      <span class="eyebrow"><span class="dot"></span>Live wait times, updated all day</span>
+      <h1>Spend less time in line. <span class="hl">Ride more.<svg viewBox="0 0 300 16" preserveAspectRatio="none" aria-hidden="true"><path d="M4 11 C 60 3, 120 3, 170 8 S 260 13, 296 5" stroke="#FFD34E" stroke-width="5" fill="none" stroke-linecap="round"/></svg></span></h1>
+      <p class="lead">Shiny Wonderland is your pocket guide to Canada's Wonderland. See every ride's wait time, find your way on a playful park map, get back to your car, and get a ping when the line you want drops.</p>
+      <div class="cta-row">
+        <a class="btn btn-light" href="https://github.com/shinyorg/wonderland">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
+          Get the app
+        </a>
+        <a class="btn btn-ghost" href="#features">See what it does</a>
+      </div>
+      <p class="hero-note">Free &amp; open source · iPhone and Android · Made with .NET MAUI</p>
+    </div>
+    <div class="phone-stage" aria-hidden="true">
+      <div class="phone back"><img src="img/map_park.jpg" alt=""></div>
+      <div class="phone main"><img src="img/map_detail.jpg" alt=""></div>
+      <div class="chip c1"><span class="badge" style="background:var(--green)">10</span><div>Wait dropped!<small>Your ride is down to 10 min</small></div></div>
+      <div class="chip c2"><span class="badge" style="background:var(--purple)">P</span><div>Parking saved<small>We'll walk you back later</small></div></div>
+    </div>
+  </div>
+  <svg class="hero-coaster" viewBox="0 0 1440 360" preserveAspectRatio="xMidYMax slice" data-ground="332" aria-hidden="true">
+    <g class="wheel">
+      <path d="M1290 150L1222 336M1290 150L1358 336" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
+      <g class="wheel-spin" data-cx="1290" data-cy="150" data-r="112">
+        <circle cx="1290" cy="150" r="112" fill="none" stroke="#fff" stroke-width="4"/>
+        <circle cx="1290" cy="150" r="96" fill="none" stroke="#fff" stroke-width="2"/>
+        <path d="M1290 150L1402.0 150.0M1290 150L1387.0 206.0M1290 150L1346.0 247.0M1290 150L1290.0 262.0M1290 150L1234.0 247.0M1290 150L1193.0 206.0M1290 150L1178.0 150.0M1290 150L1193.0 94.0M1290 150L1234.0 53.0M1290 150L1290.0 38.0M1290 150L1346.0 53.0M1290 150L1387.0 94.0" stroke="#fff" stroke-width="2"/>
+      </g>
+        <g class="gondola"><path d="M0 0V7" stroke="#fff" stroke-width="2"/><rect x="-9" y="7" width="18" height="14" rx="5" fill="#FF5A7A"/></g>
+        <g class="gondola"><path d="M0 0V7" stroke="#fff" stroke-width="2"/><rect x="-9" y="7" width="18" height="14" rx="5" fill="#FFD34E"/></g>
+        <g class="gondola"><path d="M0 0V7" stroke="#fff" stroke-width="2"/><rect x="-9" y="7" width="18" height="14" rx="5" fill="#45BFEA"/></g>
+        <g class="gondola"><path d="M0 0V7" stroke="#fff" stroke-width="2"/><rect x="-9" y="7" width="18" height="14" rx="5" fill="#7CF29A"/></g>
+        <g class="gondola"><path d="M0 0V7" stroke="#fff" stroke-width="2"/><rect x="-9" y="7" width="18" height="14" rx="5" fill="#FF5A7A"/></g>
+        <g class="gondola"><path d="M0 0V7" stroke="#fff" stroke-width="2"/><rect x="-9" y="7" width="18" height="14" rx="5" fill="#FFD34E"/></g>
+        <g class="gondola"><path d="M0 0V7" stroke="#fff" stroke-width="2"/><rect x="-9" y="7" width="18" height="14" rx="5" fill="#45BFEA"/></g>
+        <g class="gondola"><path d="M0 0V7" stroke="#fff" stroke-width="2"/><rect x="-9" y="7" width="18" height="14" rx="5" fill="#7CF29A"/></g>
+        <g class="gondola"><path d="M0 0V7" stroke="#fff" stroke-width="2"/><rect x="-9" y="7" width="18" height="14" rx="5" fill="#FF5A7A"/></g>
+        <g class="gondola"><path d="M0 0V7" stroke="#fff" stroke-width="2"/><rect x="-9" y="7" width="18" height="14" rx="5" fill="#FFD34E"/></g>
+        <g class="gondola"><path d="M0 0V7" stroke="#fff" stroke-width="2"/><rect x="-9" y="7" width="18" height="14" rx="5" fill="#45BFEA"/></g>
+        <g class="gondola"><path d="M0 0V7" stroke="#fff" stroke-width="2"/><rect x="-9" y="7" width="18" height="14" rx="5" fill="#7CF29A"/></g>
+      <circle cx="1290" cy="150" r="11" fill="#FFD34E"/>
+    </g>
+    <g class="support-layer"></g>
+    <path d="M-200 324 C240 302 480 340 720 320 S1200 302 1640 324 V400 H-200 Z" fill="#FBF8FF"/>
+    <g><path class="ride-line" d="M-260 300 L150 300 C200 300 215 290 245 262 L430 78 C450 58 482 58 500 80 C560 160 585 300 665 300 L740 300 C830 300 860 235 860 190 C860 132 822 100 780 100 C738 100 703 132 703 182 C703 238 745 300 840 300 C900 300 930 185 985 185 C1040 185 1060 300 1115 300 C1165 300 1185 232 1225 232 C1265 232 1285 300 1335 300 L1700 300"/></g>
+    <g class="train-layer"></g>
+  </svg>
+</header>
+
+<div class="stats">
+  <div class="wrap">
+    <div class="stat"><b>Every ride</b><span>Standby &amp; Fast Lane waits</span></div>
+    <div class="stat"><b>7 actions</b><span>For Siri, Shortcuts &amp; Gemini</span></div>
+    <div class="stat"><b>Offline-ready</b><span>Smart caching when signal drops</span></div>
+    <div class="stat"><b>100% free</b><span>Open source on GitHub</span></div>
+  </div>
+</div>
+
+<section id="features" style="padding-bottom: 40px">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="kicker">Everything for park day</span>
+      <h2>One app from the parking lot to the last ride</h2>
+      <p>Built for the people who plan their day around the shortest lines and who never remember where they parked.</p>
+    </div>
+    <div class="features">
+      <article class="feature reveal">
+        <div class="ico i-purple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+        <h3>Live wait times</h3>
+        <p>Standby and Fast Lane waits for every ride. Sort by shortest line, name or how close it is to you, and hide the closed ones.</p>
+      </article>
+      <article class="feature reveal">
+        <div class="ico i-green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg></div>
+        <h3>A park map that's fun to use</h3>
+        <p>A hand-styled, zoomable map with colour-coded wait pins. Zoom out for the big coasters, zoom in for every kids' ride, snack stand and restroom.</p>
+      </article>
+      <article class="feature reveal">
+        <div class="ico i-sky"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M9 17V7h4a3 3 0 0 1 0 6H9"/></svg></div>
+        <h3>Find your car</h3>
+        <p>Save your spot with GPS, snap a photo of the lot sign, and get walking directions back. Or just say "remember where I parked".</p>
+      </article>
+      <article class="feature reveal">
+        <div class="ico i-amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3v7a3 3 0 0 0 6 0V3M7 3v18M17 21V3c-2 0-3.5 2.5-3.5 6S15 13 17 13"/></svg></div>
+        <h3>Meal &amp; drink pass timers</h3>
+        <p>Log each pass you use and see a countdown until the next one is ready, with a reminder so you never leave a meal on the table.</p>
+      </article>
+      <article class="feature reveal">
+        <div class="ico i-pink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></div>
+        <h3>Smart alerts</h3>
+        <p>Get a nudge when a wait drops, a welcome when you arrive, and pass reminders. GPS switches itself off when you leave to save battery.</p>
+      </article>
+      <article class="feature reveal">
+        <div class="ico i-red"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l4 2"/></svg></div>
+        <h3>Ride history, hours &amp; weather</h3>
+        <p>Keep a log of every ride across visits, check today's hours or the next open day, and see the forecast before you go.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<div class="ride-strip" aria-hidden="true">
+  <svg viewBox="0 0 1440 190" preserveAspectRatio="xMidYMax slice" data-ground="190">
+    <g class="support-layer"></g>
+    <g><path class="ride-line" d="M-200 160 C100 160 200 50 360 50 C520 50 560 165 720 165 C880 165 900 70 1040 70 C1180 70 1240 160 1640 160"/></g>
+    <g class="train-layer"></g>
+  </svg>
+</div>
+
+<section class="map-section" id="map">
+  <div class="wrap split">
+    <div class="reveal">
+      <span class="kicker">The park map</span>
+      <h2>Drawn for fun, placed with real GPS</h2>
+      <p>No generic street map. The park is drawn like a sticker, with candy-coloured themed areas, cartoon trees and every coaster in its own colour. Rides, you and your car all sit at their real GPS positions.</p>
+      <ul class="zoom-steps">
+        <li><span class="z" style="background:var(--yellow)">1×</span><div><b>The whole park</b><span>Themed areas, the headline coasters and the parking lot, all on one screen.</span></div></li>
+        <li><span class="z" style="background:#A6DA7E">3×</span><div><b>Find your way</b><span>Paths, buildings, trees, water rides and every other attraction appear.</span></div></li>
+        <li><span class="z" style="background:#7FD8F5">8×</span><div><b>Every detail</b><span>Kids' areas and the water park, ride names, food, restrooms, ATMs and info booths.</span></div></li>
+      </ul>
+    </div>
+    <div class="map-phones reveal" aria-hidden="true">
+      <div class="phone p1"><img src="img/map_park.jpg" alt=""></div>
+      <div class="phone p2"><img src="img/map_detail.jpg" alt=""></div>
+      <div class="legend"><span><i style="background:var(--green)"></i>≤20 min</span><span><i style="background:var(--amber)"></i>≤45</span><span><i style="background:var(--red)"></i>45+</span><span><i style="background:#9A98A6"></i>Closed</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="assistant" id="assistant">
+  <div class="wrap split">
+    <div class="convo reveal" aria-label="Example conversation with Siri">
+      <div class="bubble you">What has the shortest line at Wonderland?</div>
+      <div class="bubble app"><small>Shiny Wonderland</small>Here are the open rides sorted by shortest wait, starting with the ones you can walk right on.</div>
+      <div class="bubble you">Remember where I parked at Wonderland</div>
+      <div class="bubble app"><small>Shiny Wonderland</small>Got it. Your parking spot is saved.</div>
+      <div class="bubble you">When is Wonderland open?</div>
+      <div class="bubble app"><small>Shiny Wonderland</small>Here are today's hours, or the next day the park is open.</div>
+    </div>
+    <div class="reveal">
+      <span class="kicker">Siri, Shortcuts &amp; Gemini</span>
+      <h2>Ask, don't tap</h2>
+      <p>Hands full of churros? The app's main actions work with Siri, Spotlight and Shortcuts on iPhone, and with Gemini on Android, without opening the app.</p>
+      <div class="phrases">
+        <span>What are the wait times at Wonderland</span>
+        <span>Take me to a ride in Wonderland</span>
+        <span>Where did I park at Wonderland</span>
+        <span>What's the weather at Wonderland</span>
+        <span>When did I last ride at Wonderland</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="gallery-section">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="kicker">Take a look</span>
+      <h2>Clean, bright and easy to read in the sun</h2>
+      <p>Light and dark mode on every screen.</p>
+    </div>
+    <div class="gallery reveal">
+      <figure><div class="phone"><img src="img/ride_times.jpg" alt="Ride times list showing standby and paid wait times" loading="lazy"></div><figcaption>Ride times</figcaption></figure>
+      <figure><div class="phone"><img src="img/map_detail.jpg" alt="Zoomed-in park map with paths, trees and ride pins" loading="lazy"></div><figcaption>Park map</figcaption></figure>
+      <figure><div class="phone"><img src="img/parking.jpg" alt="Parking screen with saved location" loading="lazy"></div><figcaption>Parking</figcaption></figure>
+      <figure><div class="phone"><img src="img/meal_times.jpg" alt="Meal pass timers" loading="lazy"></div><figcaption>Meal passes</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<div class="ride-strip" aria-hidden="true">
+  <svg viewBox="0 0 1440 190" preserveAspectRatio="xMidYMax slice" data-ground="190">
+    <g class="support-layer"></g>
+    <g><path class="ride-line" d="M-200 165 L520 165 C600 165 628 120 628 92 C628 52 598 26 562 26 C526 26 496 52 496 92 C496 132 528 165 610 165 L900 165 C1000 165 1050 80 1150 80 C1250 80 1300 165 1640 165"/></g>
+    <g class="train-layer"></g>
+  </svg>
+</div>
+
+<section class="oss" id="open-source">
+  <div class="wrap split">
+    <div class="reveal">
+      <span class="kicker">Open source</span>
+      <h2>A real app, and a reference for building one</h2>
+      <p>Shiny Wonderland is built in the open with .NET MAUI and the Shiny libraries. Background GPS, geofencing, jobs, notifications, mediator-driven caching and App Functions all ship in a codebase you can read, fork and learn from.</p>
+      <div class="libs">
+        <span>.NET MAUI</span><span>Shiny.Mediator</span><span>Shiny.Locations</span><span>Shiny.Jobs</span><span>Shiny.Notifications</span><span>Shiny.AppFunctions</span><span>Shiny.Maui.Shell</span><span>Shiny.DocumentDb</span>
+      </div>
+      <a class="btn btn-primary" href="https://github.com/shinyorg/wonderland">View on GitHub</a>
+      <ol class="steps">
+        <li>Find your park in the ThemeParks.wiki API</li>
+        <li>Drop its ID and coordinates into appsettings.json</li>
+        <li>Build and run: it's now your park's app</li>
+      </ol>
+    </div>
+    <pre class="code reveal"><span class="c">// One declaration → Siri, Shortcuts &amp; Gemini</span>
+[<span class="t">AppFunction</span>(
+    <span class="s">"get_park_hours"</span>,
+    Title = <span class="s">"Park Hours"</span>,
+    Description = <span class="s">"Gets park hours for today or a date..."</span>
+)]
+[<span class="t">AppShortcut</span>(<span class="s">"When is ${applicationName} open"</span>)]
+<span class="k">public record</span> <span class="t">GetParkHoursRequest</span>(
+    <span class="t">DateTimeOffset</span>? Date = <span class="k">null</span>
+) : <span class="t">IAppFunctionRequest</span>&lt;<span class="t">string</span>&gt;;
+
+<span class="c">// Answered by a plain Shiny Mediator handler</span>
+<span class="k">public async</span> <span class="t">Task</span>&lt;<span class="t">string</span>&gt; Handle(
+    <span class="t">GetParkHoursRequest</span> request,
+    <span class="t">IMediatorContext</span> context,
+    <span class="t">CancellationToken</span> ct)
+{
+    <span class="k">var</span> result = <span class="k">await</span> GetParkHours(request, context, ct);
+    context.SayToAssistant(result);
+    <span class="k">return</span> result;
+}</pre>
+  </div>
+</section>
+
+<div class="wrap">
+  <div class="final reveal">
+    <div class="orbit">
+      <svg viewBox="0 0 250 250" aria-hidden="true">
+        <circle class="o-ties" cx="125" cy="125" r="105"/>
+        <circle class="o-rail" cx="125" cy="125" r="105"/>
+        <g class="orbit-spin">
+          <g transform="translate(125 20)"><path d="M-7 -21L-11 -33M-1 -21L-3 -33M5 -21L3 -33M11 -21L15 -33" stroke="#FFD9A8" stroke-width="2.6" stroke-linecap="round"/><circle cx="-7" cy="-23" r="4.6" fill="#FFD9A8"/><circle cx="8" cy="-23" r="4.6" fill="#C98B5A"/><path d="M-20 -18H12Q24 -18 25 -9L26 -4H-20Z" fill="#FF5A7A" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><circle cx="-11" cy="-2" r="3.6" fill="#1D1340"/><circle cx="11" cy="-2" r="3.6" fill="#1D1340"/></g>
+          <g transform="rotate(-24 125 125) translate(125 20)"><path d="M-7 -21L-11 -33M-1 -21L-3 -33M5 -21L3 -33M11 -21L15 -33" stroke="#F4C08A" stroke-width="2.6" stroke-linecap="round"/><circle cx="-7" cy="-23" r="4.6" fill="#F4C08A"/><circle cx="8" cy="-23" r="4.6" fill="#8D5A3B"/><path d="M-20 -18H20V-4H-20Z" fill="#45BFEA" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><circle cx="-11" cy="-2" r="3.6" fill="#1D1340"/><circle cx="11" cy="-2" r="3.6" fill="#1D1340"/></g>
+        </g>
+      </svg>
+      <img class="mark" src="img/icon.png" alt="Shiny Wonderland app icon">
+    </div>
+    <h2>Your best park day starts here</h2>
+    <p>Free, open source and built by people who love coasters and short lines.</p>
+    <div class="cta-row">
+      <a class="btn btn-light" href="https://github.com/shinyorg/wonderland">Get Shiny Wonderland</a>
+      <a class="btn btn-ghost" href="#features">Explore features</a>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <div class="fine">
+      <a class="brand" href="#top"><img src="img/icon.png" alt="">Shiny Wonderland</a>
+      <p>Shiny Wonderland is an unofficial fan-made app. It is not affiliated with, endorsed by or sponsored by Canada's Wonderland or its owners. All park names are the property of their respective owners.</p>
+      <p>Wait times from <a href="https://themeparks.wiki/">ThemeParks.wiki</a> · Weather from <a href="https://open-meteo.com/">Open-Meteo</a> · Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a></p>
+    </div>
+    <nav class="flinks">
+      <a href="#features">Features</a>
+      <a href="#map">Map</a>
+      <a href="https://github.com/shinyorg/wonderland">GitHub</a>
+      <a href="https://shinylib.net">Shiny</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+  const io = new IntersectionObserver(entries => {
+    entries.filter(e => e.isIntersecting).forEach(e => {
+      e.target.classList.add('in');
+      io.unobserve(e.target);
+    });
+  }, { threshold: 0.12 });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+</script>
+<script src="coaster.js"></script>
+</body>
+</html>

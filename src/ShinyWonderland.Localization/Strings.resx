@@ -21,6 +21,9 @@
     <data name="MealTimes" xml:space="preserve">
         <value>Meal Times</value>
     </data>
+    <data name="Map" xml:space="preserve">
+        <value>Map</value>
+    </data>
     <data name="RideTimes" xml:space="preserve">
         <value>Ride Times</value>
     </data>

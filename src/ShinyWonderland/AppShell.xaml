@@ -16,7 +16,7 @@
         <Tab x:Name="RideTimesTab" Icon="ride_time" Route="ridetimes" AutomationId="RideTimesTab">
             <ShellContent ContentTemplate="{DataTemplate ridePages:RideTimesPage}"/>
         </Tab>
-        <Tab Title="Map" Icon="map" Route="ridetimesmap" AutomationId="MapRideTimesTab">
+        <Tab x:Name="MapTab" Icon="map" Route="ridetimesmap" AutomationId="MapRideTimesTab">
             <ShellContent ContentTemplate="{DataTemplate ridePages:MapRideTimesPage}"/>
         </Tab>
         <Tab x:Name="ParkingTab" Icon="parking" Route="parking" AutomationId="ParkingTab">

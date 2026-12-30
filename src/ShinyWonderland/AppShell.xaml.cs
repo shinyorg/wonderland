@@ -8,6 +8,7 @@ public partial class AppShell : ShinyShell
         this.InitializeComponent();
 
         this.RideTimesTab.Title = localize.RideTimes;
+        this.MapTab.Title = localize.Map;
         this.ParkingTab.Title = localize.Parking;
         this.MealTimesTab.Title = localize.MealTimes;
         this.MealTimesTab.IsVisible = mealTimeOptions.Value.Enabled;

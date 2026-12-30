@@ -6,7 +6,7 @@
              x:Class="ShinyWonderland.Features.Rides.Pages.MapRideTimesPage"
              AutomationId="MapRideTimesPage"
              x:DataType="shinyWonderland:MapRideTimesViewModel"
-             Title="{Binding Localize.RideTimes}">
+             Title="{Binding Localize.Map}">
 
     <ContentPage.Resources>
         <Style x:Key="MapButton" TargetType="Button">
